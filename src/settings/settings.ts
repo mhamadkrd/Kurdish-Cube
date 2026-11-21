@@ -61,14 +61,15 @@ export function clampSecondsPerMove(val: number): number {
 }
 
 export function getDefaultSettings(): AppSettings {
-  let legacyLang: LanguageCode = 'sorani';
+  // Badini (Arabic script) is the primary language on a fresh install.
+  let legacyLang: LanguageCode = 'badini_arabic';
   let legacyNumerals: NumeralsMode = 'latin';
   try {
     const savedLang = localStorage.getItem(LEGACY_LANG_KEY);
     if (
       savedLang === 'sorani' ||
-      savedLang === 'badini_latin' ||
-      savedLang === 'badini_arabic'
+      savedLang === 'badini_arabic' ||
+      savedLang === 'english'
     ) {
       legacyLang = savedLang;
     }
@@ -99,9 +100,16 @@ export function loadSettings(): AppSettings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    const savedLanguage =
+      parsed.lang === 'sorani' ||
+      parsed.lang === 'badini_arabic' ||
+      parsed.lang === 'english'
+        ? parsed.lang
+        : defaults.lang;
     return {
       ...defaults,
       ...parsed,
+      lang: savedLanguage,
       secondsPerMove: clampSecondsPerMove(
         typeof parsed.secondsPerMove === 'number'
           ? parsed.secondsPerMove

@@ -3,6 +3,8 @@ import { applyMove, applyMoves, createSolvedState } from '../cube/engine';
 import { CubeState, StickerColor } from '../cube/types';
 import { formatDigits, LanguageCode, LessonKey, TRANSLATIONS } from '../i18n';
 import {
+  BEGINNER_COURSES,
+  BeginnerCourse,
   EXTRA_GUIDES,
   LEARN_LESSONS,
   loadLearnCompleted,
@@ -41,6 +43,7 @@ export function LearnView({
   const [syncVersion, setSyncVersion] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [checkResult, setCheckResult] = useState<'idle' | 'pass' | 'fail'>('idle');
+  const [courseSize, setCourseSize] = useState<2 | 3 | 4>(3);
 
   const stateRef = useRef(cubeState);
   stateRef.current = cubeState;
@@ -133,8 +136,27 @@ export function LearnView({
         </div>
       </div>
 
+      <div className="ui-card p-3 flex flex-wrap items-center gap-2" aria-label="Learning method">
+        <span className="text-caption font-semibold text-[var(--text)]">Beginner Method</span>
+        {([2, 3, 4] as const).map((size) => (
+          <button
+            key={size}
+            type="button"
+            onClick={() => setCourseSize(size)}
+            className={`min-h-[40px] px-3 rounded-[8px] border text-caption font-medium cursor-pointer ${
+              courseSize === size
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                : 'bg-[var(--surface-alt)] text-[var(--text)] border-[var(--border)]'
+            }`}
+          >
+            {size}×{size}
+          </button>
+        ))}
+        <span className="text-caption text-[var(--muted)]">Yellow flower → white cross → solved cube</span>
+      </div>
+
       {/* Main Split: Lesson Navigation + Active Lesson & 3D Practice Cube */}
-      <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-4 items-start min-w-0">
+      <div className={courseSize === 3 ? 'grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-4 items-start min-w-0' : 'hidden'}>
         {/* Lesson List + Extra Guides */}
         <div className="flex flex-col gap-3 min-w-0">
           <div className="ui-card p-2 flex flex-col gap-1">
@@ -413,6 +435,149 @@ export function LearnView({
             </div>
           </div>
         </div>
+      </div>
+
+      {courseSize !== 3 && (
+        <BeginnerCoursePanel
+          course={BEGINNER_COURSES.find((item) => item.size === courseSize) ?? BEGINNER_COURSES[0]}
+          palette={palette}
+          sceneBgHex={sceneBgHex}
+          secondsPerMove={secondsPerMove}
+          reduceMotion={reduceMotion}
+        />
+      )}
+    </div>
+  );
+}
+
+function BeginnerCoursePanel({
+  course,
+  palette,
+  sceneBgHex,
+  secondsPerMove,
+  reduceMotion,
+}: {
+  course: BeginnerCourse;
+  palette: Record<StickerColor, string>;
+  sceneBgHex: string;
+  secondsPerMove: number;
+  reduceMotion: boolean;
+}) {
+  const canvasRef = useRef<CubeCanvasHandle | null>(null);
+  const [stageIndex, setStageIndex] = useState(0);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [state, setState] = useState<CubeState>(() => course.stages[0].buildExampleState());
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const stage = course.stages[stageIndex];
+
+  useEffect(() => {
+    setStageIndex(0);
+    setState(course.stages[0].buildExampleState());
+    try {
+      const saved = localStorage.getItem(`kurdish-cube-beginner-${course.size}-progress`);
+      setCompleted(saved ? JSON.parse(saved) : []);
+    } catch {
+      setCompleted([]);
+    }
+  }, [course]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(`kurdish-cube-beginner-${course.size}-progress`, JSON.stringify(completed));
+    } catch {
+      // Ignore storage errors and keep the in-session progress.
+    }
+  }, [completed, course.size]);
+
+  const loadStage = (nextIndex: number) => {
+    const next = course.stages[nextIndex];
+    canvasRef.current?.clearQueue();
+    setIsPlaying(false);
+    setStageIndex(nextIndex);
+    setState(next.buildExampleState());
+    setSyncVersion((version) => version + 1);
+  };
+
+  const play = () => {
+    canvasRef.current?.clearQueue();
+    setState(stage.buildExampleState());
+    setSyncVersion((version) => version + 1);
+    setIsPlaying(true);
+    window.setTimeout(() => canvasRef.current?.animateMoves(stage.demoMoves), 60);
+  };
+
+  const check = () => {
+    if (!stage.checkProgress(state)) return;
+    setCompleted((current) => current.includes(stage.id) ? current : [...current, stage.id]);
+  };
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-[270px_minmax(0,1fr)_360px] gap-4 items-start min-w-0">
+      <div className="ui-card p-2 flex flex-col gap-1">
+        <div className="p-3 text-caption text-[var(--muted)]">{course.description}</div>
+        {course.stages.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => loadStage(index)}
+            className={`min-h-[44px] px-3 py-2 rounded-[8px] border text-start text-caption cursor-pointer ${
+              index === stageIndex
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                : 'bg-transparent text-[var(--text)] border-transparent hover:bg-[var(--surface-alt)]'
+            }`}
+          >
+            {index + 1}. {item.title} {completed.includes(item.id) ? '✓' : ''}
+          </button>
+        ))}
+      </div>
+
+      <div className="ui-card p-4 flex flex-col gap-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-heading m-0">{course.title}</h3>
+          <span className="text-caption text-[var(--muted)]">Stage {stageIndex + 1} of {course.stages.length}</span>
+        </div>
+        <div className="ui-surface-alt p-3">
+          <div className="text-caption font-semibold text-[var(--muted)] mb-1">Goal</div>
+          <p className="text-body m-0 text-[var(--text)]">{stage.goal}</p>
+        </div>
+        <ol className="m-0 ps-5 flex flex-col gap-2 text-body text-[var(--text)]">
+          {stage.steps.map((step) => <li key={step}>{step}</li>)}
+        </ol>
+        {stage.algorithms.map((algorithm) => (
+          <div key={algorithm.join(' ')} className="ui-surface-alt p-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="ltr-block font-mono text-body text-[var(--text)]">{algorithm.join(' ')}</span>
+            <button type="button" disabled={isPlaying} onClick={play} className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium disabled:opacity-50 cursor-pointer">
+              {isPlaying ? 'Playing…' : 'Play algorithm'}
+            </button>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setState(stage.buildExampleState())} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] cursor-pointer">Reset stage</button>
+          <button type="button" onClick={check} className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--surface)] text-caption text-[var(--accent)] cursor-pointer">Mark complete</button>
+        </div>
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" disabled={stageIndex === 0} onClick={() => loadStage(stageIndex - 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">Previous</button>
+          <button type="button" disabled={stageIndex === course.stages.length - 1} onClick={() => loadStage(stageIndex + 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">Next</button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2 min-w-0">
+        <CubeCanvas
+          ref={canvasRef}
+          state={state}
+          syncVersion={syncVersion}
+          secondsPerMove={secondsPerMove}
+          palette={palette}
+          reduceMotion={reduceMotion}
+          sceneBgHex={sceneBgHex}
+          disabled={isPlaying}
+          heightClassName="h-[280px] sm:h-[340px]"
+          testId={`beginner-course-${course.size}-cube-canvas`}
+          onMoveApplied={(move) => setState((current) => applyMove(current, move))}
+          onQueueIdle={() => setIsPlaying(false)}
+        />
+        <div className="text-caption text-[var(--muted)] px-1">Drag to inspect the target cube state.</div>
       </div>
     </div>
   );

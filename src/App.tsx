@@ -97,7 +97,7 @@ export default function App() {
   // Apply language, dir, theme, accent, and reduce-motion tokens immediately
   useEffect(() => {
     document.documentElement.dir = langConfig.dir;
-    document.documentElement.lang = lang === 'badini_latin' ? 'ku-Latn' : 'ku';
+    document.documentElement.lang = lang === 'english' ? 'en' : 'ku';
     document.documentElement.setAttribute('data-theme', effectiveTheme);
     document.documentElement.setAttribute(
       'data-reduce-motion',

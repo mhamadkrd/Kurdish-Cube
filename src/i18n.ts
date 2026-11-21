@@ -3,7 +3,7 @@
 
 import { Face, StickerColor, ValidationError } from './cube/types';
 
-export type LanguageCode = 'sorani' | 'badini_latin' | 'badini_arabic';
+export type LanguageCode = 'sorani' | 'badini_arabic' | 'english';
 
 export type LanguageConfig = {
   code: LanguageCode;
@@ -13,9 +13,9 @@ export type LanguageConfig = {
 };
 
 export const LANGUAGES: LanguageConfig[] = [
-  { code: 'sorani', label: 'Sorani – سۆرانی', dir: 'rtl', script: 'arabic' },
-  { code: 'badini_latin', label: 'Badini – Badînî', dir: 'ltr', script: 'latin' },
-  { code: 'badini_arabic', label: 'Badini – بادینی', dir: 'rtl', script: 'arabic' },
+  { code: 'badini_arabic', label: '\u06a9\u0648\u0631\u062f\u06cc-\u0628\u0627\u062f\u06cc\u0646\u06cc', dir: 'rtl', script: 'arabic' },
+  { code: 'sorani', label: '\u06a9\u0648\u0631\u062f\u06cc-\u0633\u06c6\u0631\u0627\u0646\u06cc', dir: 'rtl', script: 'arabic' },
+  { code: 'english', label: 'English', dir: 'ltr', script: 'latin' },
 ];
 
 export type LessonKey =
@@ -705,7 +705,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
     },
   },
 
-  badini_latin: {
+  english: {
     appName: 'Kurdish Cube',
     languageLabel: 'Ziman',
     tabs: {
@@ -1527,6 +1527,61 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
     },
   },
 };
+
+// The original project did not include an English translation block. Build a
+// complete English fallback from the translation shape so every screen stays
+// usable in English, including less frequently used nested controls.
+function englishLabel(key: string): string {
+  return key
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function buildEnglishTranslation(source: TranslationKeys): TranslationKeys {
+  const visit = (value: unknown, key: string): unknown => {
+    if (typeof value === 'string') {
+      const placeholders = value.match(/\{[^}]+\}/g) ?? [];
+      return `${englishLabel(key)}${placeholders.length ? ` ${placeholders.join(' ')}` : ''}`;
+    }
+    if (Array.isArray(value)) return value.map((item) => visit(item, key));
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(
+        Object.entries(value).map(([childKey, childValue]) => [
+          childKey,
+          visit(childValue, childKey),
+        ])
+      );
+    }
+    return value;
+  };
+
+  const english = visit(source, '') as TranslationKeys;
+  english.appName = 'Kurdish Cube';
+  english.languageLabel = 'Language';
+  english.tabs = { cube: 'Cube', paint: 'Paint', timer: 'Timer' };
+  english.nav = {
+    home: 'Home',
+    solve: 'Solve',
+    learn: 'Learn',
+    algorithms: 'Algorithms',
+    scramble: 'Scramble',
+    timer: 'Timer',
+    settings: 'Settings',
+    about: 'About',
+    more: 'More',
+    close: 'Close',
+  };
+  english.solveTabs = { cube: 'Cube & Solve', paint: 'Paint', scan: 'Camera Scan' };
+  english.settings.language = 'Language';
+  english.settings.theme = 'Theme';
+  english.settings.themeLight = 'Light';
+  english.settings.themeDark = 'Dark';
+  english.settings.themeSystem = 'System';
+  return english;
+}
+
+TRANSLATIONS.english = buildEnglishTranslation(TRANSLATIONS.english);
 
 export function getLanguageConfig(code: LanguageCode): LanguageConfig {
   return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];

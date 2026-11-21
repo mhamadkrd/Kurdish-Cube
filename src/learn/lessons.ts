@@ -25,6 +25,75 @@ export type ExtraGuideDefinition = {
   buildExampleState: () => CubeState;
 };
 
+export type BeginnerCourseSize = 2 | 3 | 4;
+
+export type BeginnerCourseStage = {
+  id: string;
+  title: string;
+  goal: string;
+  steps: string[];
+  algorithms: string[][];
+  demoMoves: string[];
+  buildExampleState: () => CubeState;
+  checkProgress: (state: CubeState) => boolean;
+};
+
+export type BeginnerCourse = {
+  size: BeginnerCourseSize;
+  title: string;
+  description: string;
+  stages: BeginnerCourseStage[];
+};
+
+function demoStage(
+  size: 2 | 4,
+  id: string,
+  title: string,
+  goal: string,
+  steps: string[],
+  demoMoves: string[]
+): BeginnerCourseStage {
+  return {
+    id,
+    title,
+    goal,
+    steps,
+    algorithms: demoMoves.length ? [demoMoves] : [],
+    demoMoves,
+    buildExampleState: () =>
+      applyMoves(createSolvedState(size), invertMoves(demoMoves.length ? demoMoves : ['R'])),
+    checkProgress: (state) => isSolved(state),
+  };
+}
+
+export const BEGINNER_COURSES: BeginnerCourse[] = [
+  {
+    size: 2,
+    title: 'Beginner Method · 2×2',
+    description: 'Solve a 2×2 using only its eight corner pieces.',
+    stages: [
+      demoStage(2, 'understand', 'Understand the 2×2', 'Learn the corner-only structure of the cube.', ['A 2×2 has no center or edge pieces.', 'Every visible piece is a corner with three colors.', 'Choose one color as your first-layer color.'], ['R']),
+      demoStage(2, 'firstLayer', 'Solve the first layer', 'Place and orient the four corners of your first layer.', ['Find a corner containing your first-layer color.', 'Move it above its matching slot.', "Use R U R' U' until the corner is oriented."], ['R', 'U', "R'", "U'"]),
+      demoStage(2, 'orientLastLayer', 'Orient the last-layer corners', 'Turn the last-layer corners so the top face has one color.', ['Keep the unsolved corner at the front-right.', "Repeat R U R' U R U2 R' until its top color faces up.", 'Turn only the top layer to bring the next unsolved corner into position.'], ['R', 'U', "R'", 'U', 'R', 'U2', "R'"]),
+      demoStage(2, 'positionLastLayer', 'Position the last-layer corners', 'Put each last-layer corner in its correct location.', ['Compare all three colors of a corner with the surrounding faces.', 'Use the corner-positioning sequence while keeping the solved corner at front-right.', 'Finish with a U, U′, or U2 adjustment if needed.'], ['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']),
+      demoStage(2, 'finish', 'Finish the 2×2', 'Verify every face is a single color.', ['Check each face, not only the top face.', 'If the cube is solved, continue to the next course or review a stage.', 'Use Restart Course to practise again.'], ['R', 'U', "R'", "U'"]),
+    ],
+  },
+  {
+    size: 4,
+    title: 'Beginner Method · 4×4',
+    description: 'Reduce the 4×4 into a 3×3, then use the 3×3 beginner method.',
+    stages: [
+      demoStage(4, 'understand', 'Understand the 4×4', 'Learn how centers, paired edges, and corners work.', ['A 4×4 has movable center pieces, so no center is fixed.', 'Each edge has two pieces that must be paired.', 'The corners work like the corners of a 3×3.'], ['R', 'U', "R'", "U'"]),
+      demoStage(4, 'centers', 'Build the six centers', 'Create six 2×2 center blocks.', ['Build one center block at a time.', 'Keep completed centers protected while building the opposite colors.', 'Check the standard color order before completing the final centers.'], ['2R2', 'U2', '2R2', 'U2']),
+      demoStage(4, 'pairEdges', 'Pair the edges', 'Join the two matching pieces for every edge.', ['Find two edge pieces with the same two colors.', 'Use slice moves to bring them together.', 'Move completed pairs away before pairing the next edge.'], ['Uw2', 'R', 'Uw2', "R'"]),
+      demoStage(4, 'solveLike3x3', 'Solve like a 3×3', 'Use the 3×3 Beginner Method after reduction.', ['Treat each paired edge as one edge.', 'Use the existing 3×3 stages from the yellow flower through the final edges.', 'Keep the reduced centers together while solving.'], ['R', 'U', "R'", "U'"]),
+      demoStage(4, 'parity', 'Handle parity', 'Recognize and isolate a 4×4 parity case before finishing.', ['OLL parity appears when one paired edge is flipped.', 'PLL parity appears when two paired edges need an odd swap.', 'Set up the exact case first, then use the parity algorithm shown for your cube orientation.'], ['2R2', 'U2', '2R2', 'U2']),
+      demoStage(4, 'finish', 'Finish the 4×4', 'Complete the final 3×3-style solve and verify all faces.', ['Resolve any parity before the final layer.', 'Continue the 3×3 beginner stages until every face is solved.', 'Review the reduction stages whenever a pair or center breaks.'], ['R', 'U', "R'", "U'"]),
+    ],
+  },
+];
+
 const ALL_ROTATION_SEQUENCES: string[][] = (() => {
   // Generate all 24 3D orientations of a cube using x and y rotations
   const seqs: string[][] = [];
