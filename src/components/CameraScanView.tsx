@@ -12,6 +12,72 @@ import { formatDigits, LanguageCode, TRANSLATIONS } from '../i18n';
 
 const SCAN_ORDER: Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
 
+const FACE_ROTATIONS: Record<Face, string> = {
+  U: 'rotateX(-90deg)',
+  F: 'rotateX(0deg) rotateY(0deg)',
+  R: 'rotateY(-90deg)',
+  B: 'rotateY(180deg)',
+  L: 'rotateY(90deg)',
+  D: 'rotateX(90deg)',
+};
+
+function ScanOrientationGuide({
+  face,
+  previousFace,
+  faceNames,
+}: {
+  face: Face;
+  previousFace?: Face;
+  faceNames: Record<Face, string>;
+}) {
+  const faces: Array<{ id: Face; className: string; transform: string }> = [
+    { id: 'F', className: 'scan-cube-front', transform: 'translateZ(38px)' },
+    { id: 'B', className: 'scan-cube-back', transform: 'rotateY(180deg) translateZ(38px)' },
+    { id: 'R', className: 'scan-cube-right', transform: 'rotateY(90deg) translateZ(38px)' },
+    { id: 'L', className: 'scan-cube-left', transform: 'rotateY(-90deg) translateZ(38px)' },
+    { id: 'U', className: 'scan-cube-top', transform: 'rotateX(90deg) translateZ(38px)' },
+    { id: 'D', className: 'scan-cube-bottom', transform: 'rotateX(-90deg) translateZ(38px)' },
+  ];
+
+  return (
+    <div
+      className="ui-surface-alt p-3 flex items-center justify-center gap-3 overflow-hidden"
+      data-testid="scan-orientation-guide"
+      aria-label={`Rotate cube so ${faceNames[face]} faces the camera`}
+    >
+      <div className="text-center min-w-0">
+        <div className="text-caption text-[var(--muted)]">{previousFace ?? '—'}</div>
+        <div className="text-caption font-semibold text-[var(--text)]">
+          {previousFace ? faceNames[previousFace] : faceNames.U}
+        </div>
+      </div>
+      <div className="scan-guide-arrow" aria-hidden="true">→</div>
+      <div className="scan-cube-stage" aria-hidden="true">
+        <div
+          className="scan-cube"
+          style={{ transform: `rotateX(-12deg) rotateY(-24deg) ${FACE_ROTATIONS[face]}` }}
+        >
+          {faces.map(({ id, className, transform }) => (
+            <div
+              key={id}
+              className={`scan-cube-face ${className} ${id === face ? 'scan-cube-face-target' : ''}`}
+              style={{ transform }}
+            >
+              {id}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="text-center min-w-0">
+        <div className="text-caption text-[var(--muted)]">{face}</div>
+        <div className="text-caption font-semibold text-[var(--accent)]">
+          {faceNames[face]}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 type CameraScanViewProps = {
   lang: LanguageCode;
   useKurdishDigits: boolean;
@@ -394,6 +460,8 @@ export function CameraScanView({
     '{face}',
     t.paint.faces[activeFace]
   );
+  const faceNames = t.paint.faces as Record<Face, string>;
+  const previousFace = stepIdx > 0 ? SCAN_ORDER[stepIdx - 1] : undefined;
 
   const whiteRef = size === 3 ? capturedRgb.U?.[4] : undefined;
   const derivedCapturedColors: StickerColor[] | null = capturedRgb[activeFace]
@@ -531,6 +599,11 @@ export function CameraScanView({
         ) : (
           /* Video viewport with NxN overlay */
           <div className="ui-card p-3 flex flex-col gap-3">
+            <ScanOrientationGuide
+              face={activeFace}
+              previousFace={previousFace}
+              faceNames={faceNames}
+            />
             <div className="relative w-full aspect-[4/3] bg-[#141414] rounded-[8px] overflow-hidden flex items-center justify-center">
               <video
                 ref={videoRef}
