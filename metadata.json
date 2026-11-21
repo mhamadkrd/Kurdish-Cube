@@ -1,0 +1,6 @@
+{
+  "name": "Kurdish Cube",
+  "description": "Bilingual Kurdish (Sorani and Badini) interactive 3D Rubik's cube, solver, paint mode, and speedcubing timer.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
