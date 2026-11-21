@@ -133,6 +133,16 @@ function rotateStickerGrid(values: PaintColor[], size: CubeSize): PaintColor[] {
   return rotated;
 }
 
+function mirrorStickerGrid(values: PaintColor[], size: CubeSize): PaintColor[] {
+  const mirrored = Array<PaintColor>(values.length);
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      mirrored[row * size + col] = values[row * size + (size - 1 - col)];
+    }
+  }
+  return mirrored;
+}
+
 /**
  * The camera sees a face from outside, while the solver expects every face in
  * the cube's fixed U/F/R/L coordinate system. Try the four possible quarter
@@ -184,6 +194,14 @@ function normalizeScannedFaceRotations(paintState: PaintState): PaintState {
     return null;
   };
 
+  const directResult = search(0);
+  if (directResult) return directResult;
+
+  // A mirrored preview/front-camera feed reverses every face horizontally.
+  // Try that complete layout before giving the user an invalid cube.
+  for (const face of faces) {
+    candidate.faces[face] = mirrorStickerGrid(candidate.faces[face], paintState.size);
+  }
   return search(0) ?? paintState;
 }
 

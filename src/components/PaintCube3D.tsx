@@ -335,7 +335,10 @@ export function PaintCube3D({
             requestRender();
           }
         };
-        if (isSoftwareGl) {
+        // Do not wait for the software-GPU fence while the camera is moving.
+        // That extra polling delay makes the orientation tutorial visibly
+        // stutter on phones and low-power devices.
+        if (isSoftwareGl && !camTargetPos && !renderDirty) {
           afterDraw(done);
         } else {
           done();
