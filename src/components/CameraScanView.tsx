@@ -7,7 +7,8 @@ import {
   sampleGridFromImageData,
 } from '../cube/colorScan';
 import { ALL_COLORS, FACES, STANDARD_FACE_COLORS } from '../cube/engine';
-import { CubeSize, Face, PaintState, StickerColor } from '../cube/types';
+import { CubeSize, Face, PaintColor, PaintState, StickerColor } from '../cube/types';
+import { validatePaintState } from '../cube/validation';
 import { formatDigits, LanguageCode, TRANSLATIONS } from '../i18n';
 
 const SCAN_ORDER: Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
@@ -16,9 +17,11 @@ const FACE_ROTATIONS: Record<Face, string> = {
   U: 'rotateX(-90deg)',
   F: 'rotateX(0deg) rotateY(0deg)',
   R: 'rotateY(-90deg)',
-  B: 'rotateY(180deg)',
-  L: 'rotateY(90deg)',
-  D: 'rotateX(90deg)',
+  // Keep cumulative angles so R → B → L is three clear quarter-turns,
+  // instead of letting CSS choose a confusing 270° shortest path.
+  B: 'rotateY(-180deg)',
+  L: 'rotateY(-270deg)',
+  D: 'rotateY(-360deg) rotateX(90deg)',
 };
 
 function ScanOrientationGuide({
@@ -30,6 +33,7 @@ function ScanOrientationGuide({
   previousFace?: Face;
   faceNames: Record<Face, string>;
 }) {
+  const motion = face === 'F' ? '↘ 90°' : face === 'D' ? '↗ 90°' : '↺ 90°';
   const faces: Array<{ id: Face; className: string; transform: string }> = [
     { id: 'F', className: 'scan-cube-front', transform: 'translateZ(38px)' },
     { id: 'B', className: 'scan-cube-back', transform: 'rotateY(180deg) translateZ(38px)' },
@@ -41,37 +45,42 @@ function ScanOrientationGuide({
 
   return (
     <div
-      className="ui-surface-alt p-3 flex items-center justify-center gap-3 overflow-hidden"
+      className="ui-surface-alt p-3 flex flex-col gap-1.5 overflow-hidden"
       data-testid="scan-orientation-guide"
       aria-label={`Rotate cube so ${faceNames[face]} faces the camera`}
     >
-      <div className="text-center min-w-0">
-        <div className="text-caption text-[var(--muted)]">{previousFace ?? '—'}</div>
-        <div className="text-caption font-semibold text-[var(--text)]">
-          {previousFace ? faceNames[previousFace] : faceNames.U}
-        </div>
+      <div className="text-caption text-center text-[var(--muted)]">
+        {previousFace ? `${previousFace}  →  ${face}` : `U  →  ${face}`} · {motion}
       </div>
-      <div className="scan-guide-arrow" aria-hidden="true">→</div>
-      <div className="scan-cube-stage" aria-hidden="true">
-        <div
-          className="scan-cube"
-          style={{ transform: `rotateX(-12deg) rotateY(-24deg) ${FACE_ROTATIONS[face]}` }}
-        >
-          {faces.map(({ id, className, transform }) => (
-            <div
-              key={id}
-              className={`scan-cube-face ${className} ${id === face ? 'scan-cube-face-target' : ''}`}
-              style={{ transform }}
-            >
-              {id}
-            </div>
-          ))}
+      <div className="flex items-center justify-center gap-3">
+        <div className="text-center min-w-0">
+          <div className="text-caption text-[var(--muted)]">{previousFace ?? 'U'}</div>
+          <div className="text-caption font-semibold text-[var(--text)]">
+            {previousFace ? faceNames[previousFace] : faceNames.U}
+          </div>
         </div>
-      </div>
-      <div className="text-center min-w-0">
-        <div className="text-caption text-[var(--muted)]">{face}</div>
-        <div className="text-caption font-semibold text-[var(--accent)]">
-          {faceNames[face]}
+        <div className="scan-guide-arrow" aria-hidden="true">→</div>
+        <div className="scan-cube-stage" aria-hidden="true">
+          <div
+            className="scan-cube"
+            style={{ transform: `rotateX(-12deg) rotateY(-24deg) ${FACE_ROTATIONS[face]}` }}
+          >
+            {faces.map(({ id, className, transform }) => (
+              <div
+                key={id}
+                className={`scan-cube-face ${className} ${id === face ? 'scan-cube-face-target' : ''}`}
+                style={{ transform }}
+              >
+                {id}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="text-center min-w-0">
+          <div className="text-caption text-[var(--muted)]">{face}</div>
+          <div className="text-caption font-semibold text-[var(--accent)]">
+            {faceNames[face]}
+          </div>
         </div>
       </div>
     </div>
@@ -119,6 +128,70 @@ function drawCameraFrame(
 
 function waitForNextFrame(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, 60));
+}
+
+function rotateStickerGrid(values: PaintColor[], size: CubeSize): PaintColor[] {
+  const rotated = Array<PaintColor>(values.length);
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      rotated[row * size + col] = values[(size - 1 - col) * size + row];
+    }
+  }
+  return rotated;
+}
+
+/**
+ * The camera sees a face from outside, while the solver expects every face in
+ * the cube's fixed U/F/R/L coordinate system. Try the four possible quarter
+ * turns and keep the first physically valid cube. This removes the most
+ * common scan error without asking a phone user to manually rotate stickers.
+ */
+function normalizeScannedFaceRotations(paintState: PaintState): PaintState {
+  if (paintState.size === 4) return paintState;
+
+  const faces: Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
+  const candidate: PaintState = {
+    size: paintState.size,
+    faces: {
+      U: [...paintState.faces.U],
+      D: [...paintState.faces.D],
+      L: [...paintState.faces.L],
+      R: [...paintState.faces.R],
+      F: [...paintState.faces.F],
+      B: [...paintState.faces.B],
+    },
+  };
+
+  const search = (faceIndex: number): PaintState | null => {
+    if (faceIndex === faces.length) {
+      return validatePaintState(candidate).valid ? {
+        size: candidate.size,
+        faces: {
+          U: [...candidate.faces.U],
+          D: [...candidate.faces.D],
+          L: [...candidate.faces.L],
+          R: [...candidate.faces.R],
+          F: [...candidate.faces.F],
+          B: [...candidate.faces.B],
+        },
+      } : null;
+    }
+
+    const face = faces[faceIndex];
+    const original = [...candidate.faces[face]];
+    for (let turn = 0; turn < 4; turn++) {
+      candidate.faces[face] = [...original];
+      for (let i = 0; i < turn; i++) {
+        candidate.faces[face] = rotateStickerGrid(candidate.faces[face], paintState.size);
+      }
+      const result = search(faceIndex + 1);
+      if (result) return result;
+    }
+    candidate.faces[face] = original;
+    return null;
+  };
+
+  return search(0) ?? paintState;
 }
 
 function cycleColor(c: StickerColor): StickerColor {
@@ -373,7 +446,7 @@ export function CameraScanView({
         );
       }
     }
-    onCompleteScan(paintState);
+    onCompleteScan(normalizeScannedFaceRotations(paintState));
   };
 
   const handleCaptureFace = async () => {
