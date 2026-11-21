@@ -4,6 +4,27 @@ import { StickerColor } from '../cube/types';
 import { LanguageCode, TRANSLATIONS } from '../i18n';
 import { CubeCanvas } from './CubeCanvas';
 
+function KurdistanFlag() {
+  return (
+    <svg
+      aria-label="Kurdistan flag"
+      role="img"
+      viewBox="0 0 96 64"
+      className="w-14 h-9 sm:w-16 sm:h-10 shrink-0 rounded-[5px] shadow-sm"
+    >
+      <rect width="96" height="21.34" fill="#ED1C24" />
+      <rect y="21.34" width="96" height="21.33" fill="#FFFFFF" />
+      <rect y="42.67" width="96" height="21.33" fill="#159447" />
+      <circle cx="48" cy="32" r="12.5" fill="#F6D12F" />
+      <circle cx="48" cy="32" r="5.2" fill="#FFFFFF" />
+      <path
+        d="M48 17.2 50.1 25l6.8-4.4-3.4 7.4 8-1.1-6.7 4.7 6.7 4.7-8-1.1 3.4 7.4-6.8-4.4L48 46l-2.1-7.8-6.8 4.4 3.4-7.4-8 1.1 6.7-4.7-6.7-4.7 8 1.1-3.4-7.4 6.8 4.4Z"
+        fill="#F6D12F"
+      />
+    </svg>
+  );
+}
+
 export type NavSection =
   | 'home'
   | 'solve'
@@ -63,9 +84,12 @@ export function HomeView({
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-6" data-testid="home-view">
       {/* Compact Header */}
-      <div className="flex flex-col gap-1">
-        <h2 className="text-title m-0">{ht.title}</h2>
-        <p className="text-body text-[var(--muted)] m-0">{ht.subtitle}</p>
+      <div className="flex items-center gap-3">
+        <KurdistanFlag />
+        <div className="flex flex-col gap-1">
+          <h2 className="text-title m-0">{ht.title}</h2>
+          <p className="text-body text-[var(--muted)] m-0">{ht.subtitle}</p>
+        </div>
       </div>
 
       {/* Main Split: 2x2 Action Cards + Small Auto-Rotating 3D Cube */}
