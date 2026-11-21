@@ -141,6 +141,9 @@ export function SolveView({
           lang={lang}
           useKurdishDigits={useKurdishDigits}
           palette={palette}
+          reduceMotion={reduceMotion}
+          sceneBgHex={sceneBgHex}
+          isDarkTheme={isDarkTheme}
           onCompleteScan={(paint) => {
             onSetExternalPaint(paint);
             onChangeSubMode('paint');

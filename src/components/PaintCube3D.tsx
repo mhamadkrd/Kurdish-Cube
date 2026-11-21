@@ -12,6 +12,7 @@ type PaintCube3DProps = {
   isDarkTheme?: boolean;
   focusFace: { face: Face; seq: number } | null;
   onStickerTap: (face: Face, idx: number) => void;
+  heightClassName?: string;
 };
 
 type StickerEntry = {
@@ -137,6 +138,7 @@ export function PaintCube3D({
   isDarkTheme = false,
   focusFace,
   onStickerTap,
+  heightClassName = 'h-[280px] sm:h-[380px] lg:h-[440px]',
 }: PaintCube3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const paintStateRef = useRef(paintState);
@@ -611,7 +613,7 @@ export function PaintCube3D({
       ref={mountRef}
       data-testid="paint-cube-3d-canvas"
       data-cube-size={paintState.size}
-      className="w-full max-w-full min-w-0 h-[280px] sm:h-[380px] lg:h-[440px] border border-[var(--border)] rounded-[12px] bg-[var(--surface-alt)] overflow-hidden select-none ui-transition"
+      className={`w-full max-w-full min-w-0 ${heightClassName} border border-[var(--border)] rounded-[12px] bg-[var(--surface-alt)] overflow-hidden select-none ui-transition`}
     />
   );
 }

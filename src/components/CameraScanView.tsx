@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildPaintStateFromCapturedFaces,
   classifyRgbColor,
@@ -10,38 +10,32 @@ import { ALL_COLORS, FACES, STANDARD_FACE_COLORS } from '../cube/engine';
 import { CubeSize, Face, PaintColor, PaintState, StickerColor } from '../cube/types';
 import { validatePaintState } from '../cube/validation';
 import { formatDigits, LanguageCode, TRANSLATIONS } from '../i18n';
+import { PaintCube3D } from './PaintCube3D';
 
 const SCAN_ORDER: Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
-
-const FACE_ROTATIONS: Record<Face, string> = {
-  U: 'rotateX(-90deg)',
-  F: 'rotateX(0deg) rotateY(0deg)',
-  R: 'rotateY(-90deg)',
-  // Keep cumulative angles so R → B → L is three clear quarter-turns,
-  // instead of letting CSS choose a confusing 270° shortest path.
-  B: 'rotateY(-180deg)',
-  L: 'rotateY(-270deg)',
-  D: 'rotateY(-360deg) rotateX(90deg)',
-};
 
 function ScanOrientationGuide({
   face,
   previousFace,
   faceNames,
+  previewState,
+  palette,
+  reduceMotion,
+  sceneBgHex,
+  isDarkTheme,
+  focusFace,
 }: {
   face: Face;
   previousFace?: Face;
   faceNames: Record<Face, string>;
+  previewState: PaintState;
+  palette: Record<StickerColor, string>;
+  reduceMotion: boolean;
+  sceneBgHex: string;
+  isDarkTheme: boolean;
+  focusFace: { face: Face; seq: number };
 }) {
   const motion = face === 'F' ? '↘ 90°' : face === 'D' ? '↗ 90°' : '↺ 90°';
-  const faces: Array<{ id: Face; className: string; transform: string }> = [
-    { id: 'F', className: 'scan-cube-front', transform: 'translateZ(38px)' },
-    { id: 'B', className: 'scan-cube-back', transform: 'rotateY(180deg) translateZ(38px)' },
-    { id: 'R', className: 'scan-cube-right', transform: 'rotateY(90deg) translateZ(38px)' },
-    { id: 'L', className: 'scan-cube-left', transform: 'rotateY(-90deg) translateZ(38px)' },
-    { id: 'U', className: 'scan-cube-top', transform: 'rotateX(90deg) translateZ(38px)' },
-    { id: 'D', className: 'scan-cube-bottom', transform: 'rotateX(-90deg) translateZ(38px)' },
-  ];
 
   return (
     <div
@@ -60,21 +54,17 @@ function ScanOrientationGuide({
           </div>
         </div>
         <div className="scan-guide-arrow" aria-hidden="true">→</div>
-        <div className="scan-cube-stage" aria-hidden="true">
-          <div
-            className="scan-cube"
-            style={{ transform: `rotateX(-12deg) rotateY(-24deg) ${FACE_ROTATIONS[face]}` }}
-          >
-            {faces.map(({ id, className, transform }) => (
-              <div
-                key={id}
-                className={`scan-cube-face ${className} ${id === face ? 'scan-cube-face-target' : ''}`}
-                style={{ transform }}
-              >
-                {id}
-              </div>
-            ))}
-          </div>
+        <div className="scan-guide-cube" aria-hidden="true">
+          <PaintCube3D
+            paintState={previewState}
+            palette={palette}
+            reduceMotion={reduceMotion}
+            sceneBgHex={sceneBgHex}
+            isDarkTheme={isDarkTheme}
+            focusFace={focusFace}
+            onStickerTap={() => {}}
+            heightClassName="h-[150px] w-[170px] border-0 rounded-[8px]"
+          />
         </div>
         <div className="text-center min-w-0">
           <div className="text-caption text-[var(--muted)]">{face}</div>
@@ -91,6 +81,9 @@ type CameraScanViewProps = {
   lang: LanguageCode;
   useKurdishDigits: boolean;
   palette: Record<StickerColor, string>;
+  reduceMotion: boolean;
+  sceneBgHex: string;
+  isDarkTheme: boolean;
   onCompleteScan: (paintState: PaintState) => void;
   onFallbackToPaint: () => void;
 };
@@ -194,6 +187,31 @@ function normalizeScannedFaceRotations(paintState: PaintState): PaintState {
   return search(0) ?? paintState;
 }
 
+function createScanPreviewState(
+  size: CubeSize,
+  capturedRgb: Partial<Record<Face, RgbColor[]>>
+): PaintState {
+  const count = size * size;
+  const faces: PaintState['faces'] = {
+    U: Array<StickerColor | null>(count).fill(null),
+    D: Array<StickerColor | null>(count).fill(null),
+    L: Array<StickerColor | null>(count).fill(null),
+    R: Array<StickerColor | null>(count).fill(null),
+    F: Array<StickerColor | null>(count).fill(null),
+    B: Array<StickerColor | null>(count).fill(null),
+  };
+
+  for (const face of FACES) {
+    const rgbs = capturedRgb[face];
+    if (!rgbs || rgbs.length !== count) continue;
+    faces[face] = rgbs.map((rgb, idx) =>
+      size === 3 && idx === 4 ? STANDARD_FACE_COLORS[face] : classifyRgbColor(rgb)
+    );
+  }
+
+  return { size, faces };
+}
+
 function cycleColor(c: StickerColor): StickerColor {
   const idx = ALL_COLORS.indexOf(c);
   return ALL_COLORS[(idx + 1) % ALL_COLORS.length];
@@ -203,6 +221,9 @@ export function CameraScanView({
   lang,
   useKurdishDigits,
   palette,
+  reduceMotion,
+  sceneBgHex,
+  isDarkTheme,
   onCompleteScan,
   onFallbackToPaint,
 }: CameraScanViewProps) {
@@ -232,6 +253,11 @@ export function CameraScanView({
   sizeRef.current = size;
   const activeFace = SCAN_ORDER[stepIdx];
   const allFacesCaptured = SCAN_ORDER.every((f) => Boolean(capturedRgb[f]));
+  const previewPaintState = createScanPreviewState(size, capturedRgb);
+  const guideFocusFace = useMemo(
+    () => ({ face: activeFace, seq: stepIdx }),
+    [activeFace, stepIdx]
+  );
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -676,6 +702,12 @@ export function CameraScanView({
               face={activeFace}
               previousFace={previousFace}
               faceNames={faceNames}
+              previewState={previewPaintState}
+              palette={palette}
+              reduceMotion={reduceMotion}
+              sceneBgHex={sceneBgHex}
+              isDarkTheme={isDarkTheme}
+              focusFace={guideFocusFace}
             />
             <div className="relative w-full aspect-[4/3] bg-[#141414] rounded-[8px] overflow-hidden flex items-center justify-center">
               <video
