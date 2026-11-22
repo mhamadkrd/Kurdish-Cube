@@ -2,6 +2,9 @@
 // Needs native speaker review.
 
 import { Face, StickerColor, ValidationError } from './cube/types';
+import englishLocale from './locales/english.json';
+import soraniLocale from './locales/sorani.json';
+import badiniLocale from './locales/badini_arabic.json';
 
 export type LanguageCode = 'sorani' | 'badini_arabic' | 'english';
 
@@ -13,8 +16,8 @@ export type LanguageConfig = {
 };
 
 export const LANGUAGES: LanguageConfig[] = [
-  { code: 'badini_arabic', label: '\u06a9\u0648\u0631\u062f\u06cc-\u0628\u0627\u062f\u06cc\u0646\u06cc', dir: 'rtl', script: 'arabic' },
-  { code: 'sorani', label: '\u06a9\u0648\u0631\u062f\u06cc-\u0633\u06c6\u0631\u0627\u0646\u06cc', dir: 'rtl', script: 'arabic' },
+  { code: 'badini_arabic', label: 'Kurdish-Badini', dir: 'rtl', script: 'arabic' },
+  { code: 'sorani', label: 'Kurdish-Sorani', dir: 'rtl', script: 'arabic' },
   { code: 'english', label: 'English', dir: 'ltr', script: 'latin' },
 ];
 
@@ -33,6 +36,10 @@ export type AlgorithmCategory = 'beginner' | 'oll' | 'pll' | 'parity4x4';
 export type TranslationKeys = {
   appName: string;
   languageLabel: string;
+  languageSelector?: {
+    title: string;
+    options: Record<LanguageCode, { native: string; subtitle: string }>;
+  };
   tabs: {
     cube: string;
     paint: string;
@@ -1598,10 +1605,144 @@ function buildEnglishTranslation(source: TranslationKeys): TranslationKeys {
   english.settings.themeLight = 'Light';
   english.settings.themeDark = 'Dark';
   english.settings.themeSystem = 'System';
+
+  english.home = {
+    title: 'Kurdish Cube',
+    subtitle: 'A Kurdish Rubik’s Cube solver, learning guide, algorithm library, and timer.',
+    solveCardTitle: 'Solve my cube',
+    solveCardDesc: 'Enter your cube colors or scan the faces, then follow the solution on the 3D cube.',
+    learnCardTitle: 'Learn to solve',
+    learnCardDesc: 'Follow eight beginner lessons with guided algorithms and interactive practice.',
+    algorithmsCardTitle: 'Algorithms',
+    algorithmsCardDesc: 'Explore beginner, OLL, PLL, and 4x4 algorithms with animated examples.',
+    timerCardTitle: 'Speed timer',
+    timerCardDesc: 'Practice solves with inspection, scramble history, and useful statistics.',
+    previewLabel: 'Interactive preview',
+  };
+  english.cube = {
+    sizeLabel: 'Cube size', scramble: 'Scramble', reset: 'Reset', solve: 'Solve', solving: 'Solving…',
+    comingSoon4x4: '4x4 solving is coming soon.', speedLabel: 'Animation speed', secondsPerMoveLabel: 'Seconds per move',
+    moveEverySeconds: 'Move every {seconds} seconds', manualMoves: 'Manual moves', outerMoves: 'Outer faces',
+    innerMoves: 'Inner slices', scrambleLabel: 'Scramble', dragHint: 'Drag the cube to rotate it. Tap a sticker to focus a face.',
+    solvedBadge: 'Solved', solverError: 'Could not solve this cube. Check the entered colors and try again.',
+    verifyFailed: 'The solution could not be verified.',
+  };
+  english.player = {
+    title: 'Solution steps', moveCount: '{count} moves', stepOf: 'Step {current} of {total}', back: 'Back', next: 'Next',
+    autoPlay: 'Auto play', pause: 'Pause', completed: 'Completed',
+  };
+  english.paint = {
+    title: 'Enter cube colors', instructions: 'Select a color, then tap stickers in the 2D net.',
+    instructions3d: 'Select a color, then tap stickers on the 3D cube.', mode3d: '3D cube', mode2d: '2D net',
+    focusFaceLabel: 'Focus a face', uploadFaceLabel: 'Choose the cube face shown', uploadPhoto: 'Upload photo',
+    uploadPhotoHint: 'Center one cube face in a straight-on photo.', imageLoadError: 'Could not read that image. Please choose another one.',
+    paletteLabel: 'Sticker colors', clearAll: 'Clear all', solveCube: 'Solve cube', comingSoon4x4: '4x4 solving is coming soon.',
+    fixedCenterNote: 'The center sticker identifies each face and cannot be changed on a 3x3 cube.',
+    faces: { U: 'Up', D: 'Down', L: 'Left', R: 'Right', F: 'Front', B: 'Back' },
+    colors: { W: 'White', Y: 'Yellow', G: 'Green', B: 'Blue', R: 'Red', O: 'Orange' },
+    errors: {
+      incomplete: 'Complete every sticker before solving.', colorCount: 'Each color must appear exactly {count} times.',
+      invalidCenters: 'The center colors do not describe a valid cube.', invalidCorner: 'A corner piece is invalid.',
+      duplicatePiece: 'Two identical pieces cannot exist on the same cube.', invalidEdge: 'An edge piece is invalid.',
+      twistedCorner: 'A corner is twisted.', flippedEdge: 'An edge is flipped.', swappedPieces: 'Two pieces appear to be swapped.',
+    },
+  };
+  english.scan = {
+    title: 'Camera scan', subtitle: 'Scan all six faces in order. Keep the cube centered and well lit.', startCamera: 'Start camera',
+    stepProgress: 'Face {current} of {total}', holdFacePrompt: 'Hold the {face} face inside the frame.',
+    lightingTip: 'Use even lighting and avoid reflections or shadows.', captureFace: 'Capture face', retakeFace: 'Retake face',
+    switchToPaint: 'Enter colors manually', permissionDeniedTitle: 'Camera unavailable',
+    permissionDeniedBody: 'Camera permission was denied. You can try again or enter the colors manually.',
+    noCameraBody: 'No camera was found on this device. Enter the colors manually instead.',
+    centerHint: 'Keep the center sticker visible; it identifies the face.', goToReview: 'Review scan', switchCamera: 'Switch camera',
+    uploadPhoto: 'Upload photo', photoTip: 'Keep one cube face straight and centered.', tapStickerHint: 'Tap a detected sticker to correct its color.',
+  };
+  english.timer = {
+    sizeLabel: 'Cube size', scrambleLabel: 'Scramble', nextScramble: 'Next scramble', inspectionToggle: '15-second inspection',
+    kurdishDigitsToggle: 'Kurdish numerals', hideTimeToggle: 'Hide time while solving', hiddenSolvingText: 'Solving…',
+    holdHint: 'Hold Space to start and release to solve.', holdMobileHint: 'Hold the button, then release to start.', ready: 'Ready',
+    running: 'Running', inspection: 'Inspection', plusTwo: '+2 seconds', dnf: 'DNF', clearSession: 'Clear session',
+    noSolves: 'No solves yet.', deleteSolve: 'Delete solve', stats: { best: 'Best', worst: 'Worst', mean: 'Mean', ao5: 'Average of 5', ao12: 'Average of 12', count: 'Solves' },
+  };
+  english.scramblePage = {
+    title: 'Scramble generator', subtitle: 'Generate a fair scramble for practice or apply it to the 3D cube.', sizeLabel: 'Cube size',
+    lengthLabel: 'Length', generate: 'Generate scramble', copy: 'Copy', copied: 'Copied', applyToCube: 'Apply to cube',
+    applyModeAnimated: 'Animate moves', applyModeInstant: 'Apply instantly', customLabel: 'Custom scramble', customPlaceholder: 'Example: R U R\' U\'',
+    customHint: 'Use standard move notation separated by spaces.', customApply: 'Apply custom scramble', customEmptyError: 'Enter a scramble first.',
+    customInvalidTokenError: 'That scramble contains an invalid move.', historyTitle: 'Scramble history', historyEmpty: 'No saved scrambles yet.', historyLoad: 'Load',
+  };
+  english.learn = {
+    title: 'Learn to solve a 3x3 cube', subtitle: 'Work through eight beginner lessons with guided practice.', progressLabel: 'Progress', completedBadge: 'Complete',
+    checkProgress: 'Check my progress', showExample: 'Show example', playMoves: 'Play moves', playingMoves: 'Playing…', resetCube: 'Reset cube',
+    prevLesson: 'Previous lesson', nextLesson: 'Next lesson', statusPass: 'Great work! This lesson is complete.', statusFail: 'Not complete yet. Play the example moves and try again.',
+    goalLabel: 'Goal', stepsLabel: 'Steps', algorithmLabel: 'Algorithms to practice', guidesTitle: 'Extra guides',
+    lessons: {
+      basics: { title: '1. Cube basics and notation', goal: 'Learn the face names, turn notation, and how to reverse a move.', steps: ['Each face has a letter: U Up, D Down, R Right, L Left, F Front, and B Back.', "A letter means a 90° clockwise turn, such as R. An apostrophe means counter-clockwise, such as R'.", 'The number 2 means a 180° turn, such as R2. Center stickers never change position.', "Play R U R' U' and watch the cube return to its solved state."] },
+      whiteCross: { title: '2. Make the white cross', goal: 'Build a white cross on the Up face and match each side color with its center.', steps: ['Place the white center on the Up face.', 'Find the four white edge pieces and bring them to the Up face.', 'Match the second color of each edge with the F, R, B, or L center.', 'If an edge is flipped or misplaced, use the example moves to correct it.'] },
+      whiteCorners: { title: '3. Solve the white corners', goal: 'Complete the first layer by placing all four white corners.', steps: ['Find a corner containing white in the bottom layer.', 'Turn D to place that corner below its correct position.', "Repeat R' D' R D until the white corner is solved.", 'Repeat for all four corners until the first layer is complete.'] },
+      middleLayer: { title: '4. Solve the middle edges', goal: 'Turn the cube with yellow on top and place the four middle-layer edges.', steps: ['Put yellow on U and white on D.', 'Find an edge without yellow on U and match its front color with the center.', "To insert it to the right: U R U' R' U' F' U F.", "To insert it to the left: U' L' U L U F U' F'."] },
+      yellowCross: { title: '5. Make the yellow cross', goal: 'Create a yellow cross on the Up face; the side colors do not need to match yet.', steps: ['If you only see a yellow dot, play the algorithm once.', 'Hold the L shape in the upper-left corner and play the algorithm again to make a line.', "Hold the line horizontally and play: F R U R' U' F'."] },
+      orientYellow: { title: '6. Orient the yellow face', goal: 'Turn every top-layer corner yellow using the Sune algorithm.', steps: ['If you see a fish shape, place its head at the upper-left front corner.', "Play Sune: R U R' U R U2 R'.", 'If needed, turn U or rotate the cube and repeat until the whole top face is yellow.'] },
+      positionCorners: { title: '7. Position the yellow corners', goal: 'Place all four top corners between their correct center colors.', steps: ['Look for two corners that already share the same side color.', "Play Niklas: U R U' L' U R' U' L.", 'Turn U at the end so every corner lines up with its centers.'] },
+      positionEdges: { title: '8. Position the last edges', goal: 'Cycle the final three edges and solve the entire cube.', steps: ['Hold the solved face at the back (B).', "Play Ua: R2 U R U R' U' R' U' R' U R'.", 'Check your progress and celebrate your solved cube.'] },
+    },
+    guides: {
+      g2x2: { title: '2x2 guide (same method, fewer pieces)', goal: 'Apply the 3x3 beginner method to a 2x2 cube.', steps: ['A 2x2 has only corners, so there is no cross or middle layer.', '1) Solve the white corners using lesson 3.', '2) Make the yellow face with Sune from lesson 6.', '3) Position the last corners with Niklas or a T-Perm.'] },
+      g4x4: { title: '4x4 guide (reduction method)', goal: 'Understand the four stages of a 4x4 solve: centers, edges, 3x3 stage, and parity.', steps: ['Build the six center blocks.', 'Pair the matching edge pieces.', 'Solve it like a 3x3 cube.', 'Use a parity algorithm when the last layer requires it.'] },
+    },
+  };
+  english.algorithms = {
+    title: 'Algorithm library', subtitle: 'Browse and practice common cube algorithms.', searchPlaceholder: 'Search algorithms…',
+    allCategories: 'All categories', categories: { beginner: 'Beginner', oll: 'OLL', pll: 'PLL', parity4x4: '4x4 parity' },
+    countLabel: '{count} algorithms', emptyState: 'No algorithms match your search.', play: 'Play', playing: 'Playing…',
+    copy: 'Copy notation', copied: 'Copied', previewLabel: 'Case preview', cubeStageTitle: 'Interactive practice cube', resetCube: 'Reset cube',
+    beginnerNames: {
+      'beg-sexy': 'Sexy move', 'beg-left': 'Left insertion', 'beg-f2l-right': 'Right F2L insertion',
+      'beg-f2l-left': 'Left F2L insertion', 'beg-ycross': 'Yellow cross', 'beg-sune': 'Sune',
+      'beg-niklas': 'Niklas', 'beg-uperm': 'Ua Perm',
+    },
+    parityNames: {
+      'p4-oll': '4x4 OLL parity', 'p4-pll-opp': '4x4 opposite-edge PLL parity', 'p4-pll-adj': '4x4 adjacent-edge PLL parity',
+    },
+  };
+  english.settings = {
+    title: 'Settings', subtitle: 'Customize the cube, timer, appearance, and stored data.', language: 'Language', theme: 'Theme',
+    themeLight: 'Light', themeDark: 'Dark', themeSystem: 'System', accent: 'Accent color', accentGreen: 'Green', accentRed: 'Red',
+    accentBlue: 'Blue', accentInk: 'Ink', cubeColors: 'Cube colors', colorsStandard: 'Standard', colorsColorblind: 'Color-blind friendly',
+    turnSpeed: 'Turn animation speed', reduceMotion: 'Reduce motion', numerals: 'Numerals', numeralsLatin: 'Latin numerals',
+    numeralsKurdish: 'Kurdish numerals', timerGroup: 'Timer', timerInspection: 'Enable inspection', timerHideTime: 'Hide time while solving',
+    timerVibrate: 'Vibrate on timer events', dataGroup: 'Data', exportData: 'Export my data', resetEverything: 'Reset everything',
+    resetDialogTitle: 'Reset all app data?', resetDialogBody: 'This removes saved settings, timer solves, learning progress, and scramble history.',
+    resetConfirm: 'Yes, reset everything', resetCancel: 'Cancel', exportedNotice: 'Your JSON file was exported.', resetNotice: 'All app data was reset.',
+  };
   return english;
 }
 
 TRANSLATIONS.english = buildEnglishTranslation(TRANSLATIONS.english);
+
+// Locale JSON files are the public translation source. The deep merge keeps
+// older, less frequently used keys available while allowing each JSON file to
+// replace complete sections without losing nested translation keys.
+function mergeLocale(target: Record<string, unknown>, source: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(source)) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const current = target[key];
+      target[key] = mergeLocale(
+        current && typeof current === 'object' && !Array.isArray(current)
+          ? current as Record<string, unknown>
+          : {},
+        value as Record<string, unknown>
+      );
+    } else {
+      target[key] = value;
+    }
+  }
+  return target;
+}
+
+mergeLocale(TRANSLATIONS.english as unknown as Record<string, unknown>, englishLocale);
+mergeLocale(TRANSLATIONS.sorani as unknown as Record<string, unknown>, soraniLocale);
+mergeLocale(TRANSLATIONS.badini_arabic as unknown as Record<string, unknown>, badiniLocale);
 
 export function getLanguageConfig(code: LanguageCode): LanguageConfig {
   return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatDigits, LanguageCode, LANGUAGES, TRANSLATIONS } from '../i18n';
+import { formatDigits, TRANSLATIONS } from '../i18n';
 import {
   ACCENT_OPTIONS,
   AccentColor,
@@ -13,6 +13,7 @@ import {
   ThemeMode,
 } from '../settings/settings';
 import { ALL_COLORS } from '../cube/engine';
+import { LanguageSelector } from './LanguageSelector';
 
 type SettingsViewProps = {
   settings: AppSettings;
@@ -93,19 +94,13 @@ export function SettingsView({
           <label htmlFor="settings-language" className="text-caption font-semibold text-[var(--text)]">
             {st.language}
           </label>
-          <select
+          <LanguageSelector
             id="settings-language"
+            testId="settings-language-select"
             value={settings.lang}
-            onChange={(e) => update({ lang: e.target.value as LanguageCode })}
-            data-testid="settings-language-select"
-            className="min-h-[44px] px-3 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-body text-[var(--text)] cursor-pointer"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+            label={st.language}
+            onChange={(nextLang) => update({ lang: nextLang })}
+          />
         </div>
 
         {/* Theme */}

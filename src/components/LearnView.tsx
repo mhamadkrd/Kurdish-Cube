@@ -35,10 +35,11 @@ export function LearnView({
   const canvasRef = useRef<CubeCanvasHandle | null>(null);
 
   const [selectedId, setSelectedId] = useState<LessonKey>('basics');
+  const [selectedStep, setSelectedStep] = useState(0);
   const [activeGuideId, setActiveGuideId] = useState<'g2x2' | 'g4x4' | null>(null);
   const [completed, setCompleted] = useState<LessonKey[]>(loadLearnCompleted);
   const [cubeState, setCubeState] = useState<CubeState>(() =>
-    LEARN_LESSONS[0].buildExampleState()
+    applyMoves(LEARN_LESSONS[0].buildExampleState(), LEARN_LESSONS[0].demoMoves)
   );
   const [syncVersion, setSyncVersion] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -63,6 +64,17 @@ export function LearnView({
 
   const progressPct = Math.round((completed.length / LEARN_LESSONS.length) * 100);
 
+  // Each lesson previously exposed only its scrambled starting state, even
+  // though the UI listed several instructional steps. Build a preview state
+  // for the selected step so the cube visibly follows the lesson progression.
+  const getLessonStepState = (lesson: (typeof LEARN_LESSONS)[number], stepIndex: number) => {
+    const setup = lesson.buildExampleState();
+    if (stepIndex === 0) return applyMoves(setup, lesson.demoMoves);
+    const stepCount = Math.max(1, lt.lessons[lesson.id].steps.length);
+    const moveCount = Math.ceil((lesson.demoMoves.length * (stepIndex + 1)) / stepCount);
+    return applyMoves(setup, lesson.demoMoves.slice(0, moveCount));
+  };
+
   const loadStateSync = (next: CubeState) => {
     canvasRef.current?.clearQueue();
     setIsPlaying(false);
@@ -76,7 +88,13 @@ export function LearnView({
     setActiveGuideId(null);
     setSelectedId(lessonId);
     const found = LEARN_LESSONS.find((l) => l.id === lessonId) ?? LEARN_LESSONS[0];
-    loadStateSync(found.buildExampleState());
+    setSelectedStep(0);
+    loadStateSync(getLessonStepState(found, 0));
+  };
+
+  const selectStep = (stepIndex: number) => {
+    setSelectedStep(stepIndex);
+    loadStateSync(getLessonStepState(currentLesson, stepIndex));
   };
 
   const handlePlayMoves = (moves: string[], resetState?: CubeState) => {
@@ -297,7 +315,20 @@ export function LearnView({
                   </div>
                   <ol className="m-0 ps-5 flex flex-col gap-2 text-body text-[var(--text)]">
                     {lt.lessons[currentLesson.id].steps.map((s, idx) => (
-                      <li key={idx}>{s}</li>
+                      <li key={idx}>
+                        <button
+                          type="button"
+                          onClick={() => selectStep(idx)}
+                          aria-current={selectedStep === idx ? 'step' : undefined}
+                          className={`text-start cursor-pointer rounded-[6px] px-2 py-1 -ms-2 ui-transition ${
+                            selectedStep === idx
+                              ? 'bg-[var(--surface-alt)] text-[var(--accent)] font-medium'
+                              : 'hover:bg-[var(--surface-alt)]'
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      </li>
                     ))}
                   </ol>
                 </div>

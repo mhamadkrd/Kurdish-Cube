@@ -20,12 +20,11 @@ import { ScrambleView } from './components/ScrambleView';
 import { SettingsView } from './components/SettingsView';
 import { SolveSubMode, SolveView } from './components/SolveView';
 import { TimerView } from './components/TimerView';
+import { LanguageSelector } from './components/LanguageSelector';
 import { applyMoves, createSolvedState } from './cube/engine';
 import { CubeSize, CubeState, PaintState } from './cube/types';
 import {
   getLanguageConfig,
-  LanguageCode,
-  LANGUAGES,
   TRANSLATIONS,
 } from './i18n';
 import {
@@ -249,33 +248,6 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Language Quick Switch */}
-        <div className="flex flex-col gap-1.5 pt-3 border-t border-[var(--border)]">
-          <label
-            htmlFor="language-select-desktop"
-            className="text-caption font-medium text-[var(--muted)]"
-          >
-            {t.languageLabel}
-          </label>
-          <select
-            id="language-select-desktop"
-            value={lang}
-            onChange={(e) =>
-              updateSettings({
-                ...settings,
-                lang: e.target.value as LanguageCode,
-              })
-            }
-            data-testid="language-select"
-            className="min-h-[44px] px-3 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] cursor-pointer"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </aside>
 
       {/* Mobile Compact Header */}
@@ -283,29 +255,20 @@ export default function App() {
         <h1 className="text-body font-semibold m-0 text-[var(--text)] truncate">
           {t.appName}
         </h1>
-        <select
-          aria-label={t.languageLabel}
-          value={lang}
-          onChange={(e) =>
-            updateSettings({
-              ...settings,
-              lang: e.target.value as LanguageCode,
-            })
-          }
-          data-testid="language-select-mobile"
-          className="min-h-[44px] px-2.5 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] cursor-pointer shrink-0"
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
       </header>
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 pb-24 md:pb-8">
         <div className="max-w-6xl mx-auto min-w-0">
+          <div className="flex justify-end mb-4">
+            <LanguageSelector
+              id="language-select-top"
+              testId="language-select"
+              value={lang}
+              label={t.languageLabel}
+              onChange={(nextLang) => updateSettings({ ...settings, lang: nextLang })}
+            />
+          </div>
           {activeNav === 'home' && (
             <HomeView
               lang={lang}
