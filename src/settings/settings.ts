@@ -146,34 +146,6 @@ export function resolveEffectiveTheme(mode: ThemeMode): 'light' | 'dark' {
   return 'light';
 }
 
-export function exportAllAppData(settings: AppSettings): string {
-  const getJson = (key: string) => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  };
-
-  return JSON.stringify(
-    {
-      app: 'Kurdish Cube',
-      exportedAt: new Date().toISOString(),
-      settings,
-      timerSessions: {
-        '2x2': getJson('kurdish-cube-timer-v1-2') ?? [],
-        '3x3': getJson('kurdish-cube-timer-v1-3') ?? [],
-        '4x4': getJson('kurdish-cube-timer-v1-4') ?? [],
-      },
-      scrambleHistory: getJson('kurdish-cube-scramble-history-v1') ?? [],
-      learnProgress: getJson('kurdish-cube-learn-progress-v1') ?? [],
-    },
-    null,
-    2
-  );
-}
-
 export function clearAllAppData(): void {
   try {
     const keysToRemove: string[] = [];

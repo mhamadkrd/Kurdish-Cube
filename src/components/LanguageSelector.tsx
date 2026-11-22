@@ -81,7 +81,7 @@ export function LanguageSelector({ value, label, id, testId, onChange }: Languag
 
       {open && (
         <div className={`absolute top-[46px] ${dropdownAlignment} w-[300px] rounded-[16px] bg-white border border-[#e2e8f0] shadow-[0_12px_35px_rgba(15,23,42,0.16)] p-2.5`}>
-          <div className="px-3 py-2 text-[14px] font-bold tracking-[0.02em] text-[#94a3b8]">{selectorCopy?.title ?? 'SELECT LANGUAGE'}</div>
+          <div className="px-3 py-2 text-[14px] font-bold tracking-[0.02em] text-[#94a3b8]">{selectorCopy?.title ?? TRANSLATIONS.english.languageSelector?.title ?? ''}</div>
           <div className="flex flex-col gap-1">
             {LANGUAGES.map((language) => {
               const copy = languageCopy[language.code];

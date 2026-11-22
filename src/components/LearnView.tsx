@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyMove, applyMoves, createSolvedState } from '../cube/engine';
 import { CubeState, StickerColor } from '../cube/types';
-import { formatDigits, LanguageCode, LessonKey, TRANSLATIONS } from '../i18n';
+import { formatDigits, LanguageCode, LessonKey, TranslationKeys, TRANSLATIONS } from '../i18n';
 import {
   BEGINNER_COURSES,
   BeginnerCourse,
@@ -31,6 +31,7 @@ export function LearnView({
 }: LearnViewProps) {
   const t = TRANSLATIONS[lang];
   const lt = t.learn;
+  const courseCopy = lt.course!;
 
   const canvasRef = useRef<CubeCanvasHandle | null>(null);
 
@@ -45,6 +46,22 @@ export function LearnView({
   const [isPlaying, setIsPlaying] = useState(false);
   const [checkResult, setCheckResult] = useState<'idle' | 'pass' | 'fail'>('idle');
   const [courseSize, setCourseSize] = useState<2 | 3 | 4>(3);
+
+  const selectedCourse = BEGINNER_COURSES.find((item) => item.size === courseSize) ?? BEGINNER_COURSES[0];
+  const selectedGuideCopy = courseSize === 2 ? lt.guides.g2x2 : lt.guides.g4x4;
+  const localizedCourse = courseSize === 3
+    ? selectedCourse
+    : {
+        ...selectedCourse,
+        title: selectedGuideCopy.title,
+        description: selectedGuideCopy.goal,
+        stages: selectedCourse.stages.map((stage, index) => ({
+          ...stage,
+          title: selectedGuideCopy.steps[index % selectedGuideCopy.steps.length],
+          goal: selectedGuideCopy.goal,
+          steps: [selectedGuideCopy.steps[index % selectedGuideCopy.steps.length]],
+        })),
+      };
 
   const stateRef = useRef(cubeState);
   stateRef.current = cubeState;
@@ -154,8 +171,8 @@ export function LearnView({
         </div>
       </div>
 
-      <div className="ui-card p-3 flex flex-wrap items-center gap-2" aria-label="Learning method">
-        <span className="text-caption font-semibold text-[var(--text)]">Beginner Method</span>
+      <div className="ui-card p-3 flex flex-wrap items-center gap-2" aria-label={courseCopy.method}>
+        <span className="text-caption font-semibold text-[var(--text)]">{courseCopy.method}</span>
         {([2, 3, 4] as const).map((size) => (
           <button
             key={size}
@@ -170,7 +187,7 @@ export function LearnView({
             {size}×{size}
           </button>
         ))}
-        <span className="text-caption text-[var(--muted)]">Yellow flower → white cross → solved cube</span>
+        <span className="text-caption text-[var(--muted)]">{courseCopy.path}</span>
       </div>
 
       {/* Main Split: Lesson Navigation + Active Lesson & 3D Practice Cube */}
@@ -470,7 +487,8 @@ export function LearnView({
 
       {courseSize !== 3 && (
         <BeginnerCoursePanel
-          course={BEGINNER_COURSES.find((item) => item.size === courseSize) ?? BEGINNER_COURSES[0]}
+          course={localizedCourse}
+          courseCopy={courseCopy}
           palette={palette}
           sceneBgHex={sceneBgHex}
           secondsPerMove={secondsPerMove}
@@ -483,12 +501,14 @@ export function LearnView({
 
 function BeginnerCoursePanel({
   course,
+  courseCopy,
   palette,
   sceneBgHex,
   secondsPerMove,
   reduceMotion,
 }: {
   course: BeginnerCourse;
+  courseCopy: NonNullable<TranslationKeys['learn']['course']>;
   palette: Record<StickerColor, string>;
   sceneBgHex: string;
   secondsPerMove: number;
@@ -566,10 +586,10 @@ function BeginnerCoursePanel({
       <div className="ui-card p-4 flex flex-col gap-4 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-heading m-0">{course.title}</h3>
-          <span className="text-caption text-[var(--muted)]">Stage {stageIndex + 1} of {course.stages.length}</span>
+          <span className="text-caption text-[var(--muted)]">{courseCopy.stageOf.replace('{current}', String(stageIndex + 1)).replace('{total}', String(course.stages.length))}</span>
         </div>
         <div className="ui-surface-alt p-3">
-          <div className="text-caption font-semibold text-[var(--muted)] mb-1">Goal</div>
+          <div className="text-caption font-semibold text-[var(--muted)] mb-1">{courseCopy.goal}</div>
           <p className="text-body m-0 text-[var(--text)]">{stage.goal}</p>
         </div>
         <ol className="m-0 ps-5 flex flex-col gap-2 text-body text-[var(--text)]">
@@ -579,17 +599,17 @@ function BeginnerCoursePanel({
           <div key={algorithm.join(' ')} className="ui-surface-alt p-3 flex flex-wrap items-center justify-between gap-2">
             <span className="ltr-block font-mono text-body text-[var(--text)]">{algorithm.join(' ')}</span>
             <button type="button" disabled={isPlaying} onClick={play} className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium disabled:opacity-50 cursor-pointer">
-              {isPlaying ? 'Playing…' : 'Play algorithm'}
+              {isPlaying ? courseCopy.playingAlgorithm : courseCopy.playAlgorithm}
             </button>
           </div>
         ))}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setState(stage.buildExampleState())} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] cursor-pointer">Reset stage</button>
-          <button type="button" onClick={check} className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--surface)] text-caption text-[var(--accent)] cursor-pointer">Mark complete</button>
+          <button type="button" onClick={() => setState(stage.buildExampleState())} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] cursor-pointer">{courseCopy.resetStage}</button>
+          <button type="button" onClick={check} className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--surface)] text-caption text-[var(--accent)] cursor-pointer">{courseCopy.markComplete}</button>
         </div>
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-          <button type="button" disabled={stageIndex === 0} onClick={() => loadStage(stageIndex - 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">Previous</button>
-          <button type="button" disabled={stageIndex === course.stages.length - 1} onClick={() => loadStage(stageIndex + 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">Next</button>
+          <button type="button" disabled={stageIndex === 0} onClick={() => loadStage(stageIndex - 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">{courseCopy.previous}</button>
+          <button type="button" disabled={stageIndex === course.stages.length - 1} onClick={() => loadStage(stageIndex + 1)} className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption text-[var(--text)] disabled:opacity-45 cursor-pointer">{courseCopy.next}</button>
         </div>
       </div>
 
@@ -608,7 +628,7 @@ function BeginnerCoursePanel({
           onMoveApplied={(move) => setState((current) => applyMove(current, move))}
           onQueueIdle={() => setIsPlaying(false)}
         />
-        <div className="text-caption text-[var(--muted)] px-1">Drag to inspect the target cube state.</div>
+        <div className="text-caption text-[var(--muted)] px-1">{courseCopy.inspectHint}</div>
       </div>
     </div>
   );

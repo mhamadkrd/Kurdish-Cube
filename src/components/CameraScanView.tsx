@@ -9,7 +9,7 @@ import {
 import { ALL_COLORS, FACES, STANDARD_FACE_COLORS } from '../cube/engine';
 import { CubeSize, Face, PaintColor, PaintState, StickerColor } from '../cube/types';
 import { validatePaintState } from '../cube/validation';
-import { formatDigits, LanguageCode, TRANSLATIONS } from '../i18n';
+import { formatDigits, LanguageCode, TranslationKeys, TRANSLATIONS } from '../i18n';
 import { PaintCube3D } from './PaintCube3D';
 
 const SCAN_ORDER: Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
@@ -24,6 +24,7 @@ function ScanOrientationGuide({
   sceneBgHex,
   isDarkTheme,
   focusFace,
+  orientation,
 }: {
   face: Face;
   previousFace?: Face;
@@ -34,6 +35,7 @@ function ScanOrientationGuide({
   sceneBgHex: string;
   isDarkTheme: boolean;
   focusFace: { face: Face; seq: number };
+  orientation: NonNullable<TranslationKeys['scan']['orientation']>;
 }) {
   const motion = face === 'F' ? '↘ 90°' : face === 'D' ? '↗ 90°' : '↺ 90°';
 
@@ -44,20 +46,22 @@ function ScanOrientationGuide({
     <div
       className="ui-surface-alt p-3 flex flex-col gap-1.5 overflow-hidden"
       data-testid="scan-orientation-guide"
-      aria-label={`Rotate cube so ${faceNames[face]} faces the camera`}
+      aria-label={orientation.rotateCube.replace('{face}', faceNames[face])}
     >
       <div className="hidden text-caption text-center text-[var(--muted)]">
         {previousFace ? `${previousFace}  →  ${face}` : `U  →  ${face}`} · {motion}
       </div>
       <div className="text-caption text-center text-[var(--muted)]">
-        {previousFace ? `${previousFace} → ${face} · rotate 90°` : `Start with ${face}`}
+        {previousFace
+          ? orientation.transition.replace('{from}', previousFace).replace('{to}', face)
+          : orientation.startWith.replace('{face}', face)}
       </div>
       <div className="text-caption text-center font-semibold text-[var(--text)]">
-        {faceNames[face]} faces the camera
+        {orientation.facesCamera.replace('{face}', faceNames[face])}
       </div>
       <div className="flex items-center justify-center gap-4 text-caption text-[var(--muted)]">
-        <span>↑ {topFace[face]} {faceNames[topFace[face]]}</span>
-        <span>↓ {bottomFace[face]} {faceNames[bottomFace[face]]}</span>
+        <span>{orientation.topDirection.replace('{face}', topFace[face]).replace('{name}', faceNames[topFace[face]])}</span>
+        <span>{orientation.bottomDirection.replace('{face}', bottomFace[face]).replace('{name}', faceNames[bottomFace[face]])}</span>
       </div>
       <div className="flex items-center justify-center gap-3">
         <div className="text-center min-w-0">
@@ -677,6 +681,7 @@ export function CameraScanView({
               sceneBgHex={sceneBgHex}
               isDarkTheme={isDarkTheme}
               focusFace={guideFocusFace}
+              orientation={sc.orientation!}
             />
             <div className="relative w-full aspect-[4/3] bg-[#141414] rounded-[8px] overflow-hidden flex items-center justify-center">
               <video

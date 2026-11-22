@@ -153,6 +153,14 @@ export type TranslationKeys = {
     uploadPhoto: string;
     photoTip: string;
     tapStickerHint: string;
+    orientation?: {
+      rotateCube: string;
+      transition: string;
+      startWith: string;
+      facesCamera: string;
+      topDirection: string;
+      bottomDirection: string;
+    };
   };
   timer: {
     sizeLabel: string;
@@ -220,6 +228,19 @@ export type TranslationKeys = {
     stepsLabel: string;
     algorithmLabel: string;
     guidesTitle: string;
+    course?: {
+      method: string;
+      path: string;
+      stageOf: string;
+      goal: string;
+      playAlgorithm: string;
+      playingAlgorithm: string;
+      resetStage: string;
+      markComplete: string;
+      previous: string;
+      next: string;
+      inspectHint: string;
+    };
     lessons: Record<LessonKey, { title: string; goal: string; steps: string[] }>;
     guides: {
       g2x2: { title: string; goal: string; steps: string[] };
@@ -270,13 +291,11 @@ export type TranslationKeys = {
     timerHideTime: string;
     timerVibrate: string;
     dataGroup: string;
-    exportData: string;
     resetEverything: string;
     resetDialogTitle: string;
     resetDialogBody: string;
     resetConfirm: string;
     resetCancel: string;
-    exportedNotice: string;
     resetNotice: string;
   };
   about: {
@@ -665,13 +684,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       timerHideTime: 'شاردنەوەی کات لە کاتی کارکردندا',
       timerVibrate: 'لەرزین لە مۆبایلدا',
       dataGroup: 'داتاکانم',
-      exportData: 'هەناردەکردنی داتاکانم (JSON)',
       resetEverything: 'سڕینەوە و ڕێکخستنەوەی هەموو شتێک',
       resetDialogTitle: 'دڵنیایت لە سڕینەوەی هەموو داتاکان؟',
       resetDialogBody: 'ئەم کردارە هەموو کاتەکانی تۆمارکراو، پێشکەوتنی فێربوون، مێژووی تێکدان و ڕێکخستنەکان دەسڕێتەوە.',
       resetConfirm: 'بەڵێ، هەمووی بسڕەوە',
       resetCancel: 'پاشگەزبوونەوە',
-      exportedNotice: 'فایلی JSON دابەزێنرا.',
       resetNotice: 'هەموو داتاکان سڕدرانەوە و ڕێکخرانەوە.',
     },
     about: {
@@ -1080,13 +1097,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       timerHideTime: 'Dema dimeşe demê veşêre',
       timerVibrate: 'Lerizîn li ser mobîlê',
       dataGroup: 'Daneyên min',
-      exportData: 'Daneyên min daxîne (JSON)',
       resetEverything: 'Hemû tiştî vegerîne sifirê',
       resetDialogTitle: 'Tu piştrast î hemû daneyan jê bibî?',
       resetDialogBody: 'Ev ê hemû demên tomarkirî, pêşketina fêrbûnê, dîroka têkdanê û mîhengan jê bibe.',
       resetConfirm: 'Erê, hemûyan jê bibe',
       resetCancel: 'Betal bike',
-      exportedNotice: 'Pelê JSON hat daxistin.',
       resetNotice: 'Hemû dane hatin jêbirin û vegerandin.',
     },
     about: {
@@ -1495,13 +1510,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       timerHideTime: 'ڤەشارتنا دەمی د دەمێ کارکرنێ دا',
       timerVibrate: 'لەرزین ل سەر مۆبایلێ',
       dataGroup: 'داتایێن من',
-      exportData: 'داتایێن من داگرە (JSON)',
       resetEverything: 'هەموو تشتی بزڤرینە سفرێ',
       resetDialogTitle: 'تو پشتراستی هەموو داتایان ژێ ببەی؟',
       resetDialogBody: 'ئەڤە دێ هەموو دەمێن تۆمارکری، پێشکەتنا فێربوونێ، دیرووکا تێکدانێ و ڕێکخستنان ژێ بەت.',
       resetConfirm: 'بەڵێ، هەموویان ژێ ببە',
       resetCancel: 'بەتەل بکە',
-      exportedNotice: 'پەڕگەیا JSON هاتە داگرتن.',
       resetNotice: 'هەموو داتا هاتنە ژێبرن و زڤراندن.',
     },
     about: {
@@ -1711,9 +1724,9 @@ function buildEnglishTranslation(source: TranslationKeys): TranslationKeys {
     accentBlue: 'Blue', accentInk: 'Ink', cubeColors: 'Cube colors', colorsStandard: 'Standard', colorsColorblind: 'Color-blind friendly',
     turnSpeed: 'Turn animation speed', reduceMotion: 'Reduce motion', numerals: 'Numerals', numeralsLatin: 'Latin numerals',
     numeralsKurdish: 'Kurdish numerals', timerGroup: 'Timer', timerInspection: 'Enable inspection', timerHideTime: 'Hide time while solving',
-    timerVibrate: 'Vibrate on timer events', dataGroup: 'Data', exportData: 'Export my data', resetEverything: 'Reset everything',
+    timerVibrate: 'Vibrate on timer events', dataGroup: 'Data', resetEverything: 'Reset everything',
     resetDialogTitle: 'Reset all app data?', resetDialogBody: 'This removes saved settings, timer solves, learning progress, and scramble history.',
-    resetConfirm: 'Yes, reset everything', resetCancel: 'Cancel', exportedNotice: 'Your JSON file was exported.', resetNotice: 'All app data was reset.',
+    resetConfirm: 'Yes, reset everything', resetCancel: 'Cancel', resetNotice: 'All app data was reset.',
   };
   return english;
 }

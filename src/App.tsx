@@ -218,7 +218,7 @@ export default function App() {
       }`}
     >
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex md:w-[240px] md:shrink-0 md:flex-col border-e border-[var(--border)] bg-[var(--surface)] p-4 justify-between gap-4 ui-transition">
+      <aside className="hidden md:flex md:fixed md:inset-y-0 md:start-0 md:z-30 md:h-screen md:w-[240px] md:shrink-0 md:flex-col md:overflow-y-auto border-e border-[var(--border)] bg-[var(--surface)] p-4 justify-between gap-4 ui-transition">
         <div className="flex flex-col gap-4">
           <div className="px-2 pt-1">
             <h1 className="text-heading m-0 text-[var(--text)]">{t.appName}</h1>
@@ -258,7 +258,7 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 pb-24 md:pb-8">
+      <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 pb-24 md:ms-[240px] md:pb-8">
         <div className="max-w-6xl mx-auto min-w-0">
           <div className="flex justify-end mb-4">
             <LanguageSelector

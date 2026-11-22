@@ -6,7 +6,6 @@ import {
   AppSettings,
   clearAllAppData,
   CubePaletteMode,
-  exportAllAppData,
   getDefaultSettings,
   getStickerPalette,
   NumeralsMode,
@@ -43,20 +42,6 @@ export function SettingsView({
     '#C62828': st.accentRed,
     '#1565C0': st.accentBlue,
     '#1C1B18': st.accentInk,
-  };
-
-  const handleExport = () => {
-    const json = exportAllAppData(settings);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kurdish-cube-data-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setNotice(st.exportedNotice);
   };
 
   const handleConfirmReset = () => {
@@ -315,14 +300,6 @@ export function SettingsView({
       <div className="ui-card p-4 flex flex-col gap-3">
         <div className="text-heading">{st.dataGroup}</div>
         <div className="flex flex-col sm:flex-row gap-2">
-          <button
-            type="button"
-            data-testid="export-data-btn"
-            onClick={handleExport}
-            className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] hover:opacity-90 text-caption font-medium text-[var(--text)] cursor-pointer ui-transition"
-          >
-            {st.exportData}
-          </button>
           <button
             type="button"
             data-testid="reset-everything-btn"

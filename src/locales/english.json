@@ -127,7 +127,15 @@
     "switchCamera": "Switch camera",
     "uploadPhoto": "Upload photo",
     "photoTip": "Keep one cube face straight and centered.",
-    "tapStickerHint": "Tap a detected sticker to correct its color."
+    "tapStickerHint": "Tap a detected sticker to correct its color.",
+    "orientation": {
+      "rotateCube": "Rotate the cube so the {face} face faces the camera",
+      "transition": "{from} → {to} · rotate 90°",
+      "startWith": "Start with {face}",
+      "facesCamera": "{face} faces the camera",
+      "topDirection": "↑ {face} {name}",
+      "bottomDirection": "↓ {face} {name}"
+    }
   },
   "timer": {
     "sizeLabel": "Cube size",
@@ -195,6 +203,19 @@
     "stepsLabel": "Steps",
     "algorithmLabel": "Algorithms to practice",
     "guidesTitle": "Extra guides",
+    "course": {
+      "method": "Beginner Method",
+      "path": "Yellow flower → white cross → solved cube",
+      "stageOf": "Stage {current} of {total}",
+      "goal": "Goal",
+      "playAlgorithm": "Play algorithm",
+      "playingAlgorithm": "Playing…",
+      "resetStage": "Reset stage",
+      "markComplete": "Mark complete",
+      "previous": "Previous",
+      "next": "Next",
+      "inspectHint": "Drag to inspect the target cube state."
+    },
     "lessons": {
       "basics": {
         "title": "1. Cube basics and notation",
@@ -358,28 +379,16 @@
     "timerHideTime": "Hide time while solving",
     "timerVibrate": "Vibrate on timer events",
     "dataGroup": "Data",
-    "exportData": "Export my data",
     "resetEverything": "Reset everything",
     "resetDialogTitle": "Reset all app data?",
     "resetDialogBody": "This removes saved settings, timer solves, learning progress, and scramble history.",
     "resetConfirm": "Yes, reset everything",
     "resetCancel": "Cancel",
-    "exportedNotice": "Your JSON file was exported.",
     "resetNotice": "All app data was reset."
   },
   "about": {
-    "title": "Built by Mohammed Mushtaq",
-    "description": "Description",
-    "privacyTitle": "Privacy Title",
-    "privacyBody": "Privacy Body",
-    "librariesTitle": "Libraries Title",
-    "versionLabel": "Version Label",
-    "versionValue": "Version Value",
-    "creatorLabel": "Creator Label",
-    "creatorValue": "Creator Value",
-    "contactLabel": "Contact Label",
-    "contactValue": "Contact Value",
     "eyebrow": "About the creator",
+    "title": "Built by Mohammed Mushtaq",
     "intro": "Kurdish Cube is a practical learning and solving tool for people who want to understand, practice, and solve the Rubik’s Cube in Kurdish.",
     "developerTitle": "The developer",
     "role": "Software Developer",
@@ -391,7 +400,17 @@
     "email": "Email",
     "phone": "Phone",
     "portfolio": "Portfolio",
-    "portfolioLabel": "mohammed-eosin.vercel.app"
+    "portfolioLabel": "mohammed-eosin.vercel.app",
+    "description": "Description",
+    "privacyTitle": "Privacy Title",
+    "privacyBody": "Privacy Body",
+    "librariesTitle": "Libraries Title",
+    "versionLabel": "Version Label",
+    "versionValue": "Version Value",
+    "creatorLabel": "Creator Label",
+    "creatorValue": "Creator Value",
+    "contactLabel": "Contact Label",
+    "contactValue": "Contact Value"
   },
   "moveDescriptions": {
     "faces": {
