@@ -312,11 +312,13 @@ export function PaintCube3D({
             camera.lookAt(0, 0, 0);
             camTargetPos = null;
           } else {
-            const alpha = 1 - Math.exp(-8 * dt);
+            // Keep the orientation change slow enough for scan users to
+            // physically follow the cube's next face and its roll.
+            const alpha = 1 - Math.exp(-2.2 * dt);
             _scratchCamPos.copy(camera.position).lerp(camTargetPos, alpha);
             camera.position.copy(_scratchCamPos);
             camera.lookAt(0, 0, 0);
-            if (camera.position.distanceTo(camTargetPos) < 0.04) {
+            if (camera.position.distanceTo(camTargetPos) < 0.02) {
               camera.position.copy(camTargetPos);
               camera.lookAt(0, 0, 0);
               camTargetPos = null;

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_COLORS,
   FACES,
   STANDARD_FACE_COLORS,
 } from '../cube/engine';
+import { classifyRgbColor, sampleGridFromImageData } from '../cube/colorScan';
 import { solveCubeState } from '../cube/solverService';
 import {
   CubeSize,
@@ -78,8 +79,11 @@ export function PaintView({
     createInitialPaintState(3)
   );
   const [selectedColor, setSelectedColor] = useState<StickerColor>('W');
+  const [uploadFace, setUploadFace] = useState<Face>('F');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSolving, setIsSolving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (externalPaintState) {
@@ -116,6 +120,76 @@ export function PaintView({
   const handleClearAll = () => {
     setErrorMsg(null);
     setPaintState(createInitialPaintState(paintState.size));
+  };
+
+  const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setErrorMsg(null);
+    setIsUploading(true);
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error('image load failed'));
+        element.src = url;
+      });
+
+      const canvas = document.createElement('canvas');
+      const canvasSize = 320;
+      canvas.width = canvasSize;
+      canvas.height = canvasSize;
+      const context = canvas.getContext('2d');
+      if (!context || img.width === 0 || img.height === 0) {
+        throw new Error('image processing unavailable');
+      }
+
+      const cropSize = Math.min(img.width, img.height);
+      const cropX = (img.width - cropSize) / 2;
+      const cropY = (img.height - cropSize) / 2;
+      context.drawImage(
+        img,
+        cropX,
+        cropY,
+        cropSize,
+        cropSize,
+        0,
+        0,
+        canvasSize,
+        canvasSize
+      );
+      const roiSize = Math.floor(canvasSize * 0.65);
+      const roiOffset = Math.floor((canvasSize - roiSize) / 2);
+      const imageData = context.getImageData(0, 0, canvasSize, canvasSize);
+      const colors = sampleGridFromImageData(
+        imageData.data,
+        canvasSize,
+        canvasSize,
+        roiOffset,
+        roiOffset,
+        roiSize,
+        paintState.size
+      ).map((rgb) => classifyRgbColor(rgb));
+
+      if (paintState.size === 3) {
+        colors[4] = STANDARD_FACE_COLORS[uploadFace];
+      }
+      setPaintState((prev) => ({
+        ...prev,
+        faces: {
+          ...prev.faces,
+          [uploadFace]: colors,
+        },
+      }));
+    } catch {
+      setErrorMsg(t.paint.imageLoadError);
+    } finally {
+      URL.revokeObjectURL(url);
+      setIsUploading(false);
+    }
   };
 
   const handleStickerTap = (face: Face, idx: number) => {
@@ -267,6 +341,15 @@ export function PaintView({
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start min-w-0"
       data-testid="paint-view"
     >
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handlePhotoUpload}
+        data-testid="paint-photo-input"
+        className="hidden"
+      />
+
       {/* Left Stage: 3D Cube or 2D Unfolded Net + Mode Toggle */}
       <div className="flex flex-col gap-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -389,6 +472,7 @@ export function PaintView({
               <button
                 key={sz}
                 type="button"
+                disabled={isUploading}
                 onClick={() => handleSizeChange(sz)}
                 className={`min-h-[44px] px-3 border rounded-[8px] text-caption font-medium cursor-pointer ui-transition ${
                   active
@@ -400,6 +484,45 @@ export function PaintView({
               </button>
             );
           })}
+        </div>
+
+        <div className="ui-surface-alt p-3 flex flex-col gap-2">
+          <label
+            htmlFor="paint-upload-face"
+            className="text-caption font-medium text-[var(--muted)]"
+          >
+            {t.paint.uploadFaceLabel}
+          </label>
+          <div className="flex gap-2">
+            <select
+              id="paint-upload-face"
+              value={uploadFace}
+              disabled={isUploading}
+              onChange={(e) => {
+                const face = FACES.find((candidate) => candidate === e.target.value);
+                if (face) setUploadFace(face);
+              }}
+              className="min-h-[44px] min-w-0 flex-1 px-2 border border-[var(--border)] rounded-[8px] bg-[var(--surface)] text-caption text-[var(--text)]"
+            >
+              {FACES.map((face) => (
+                <option key={face} value={face}>
+                  {t.paint.faces[face]}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              disabled={isUploading}
+              data-testid="paint-upload-photo-btn"
+              className="min-h-[44px] px-3 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium disabled:opacity-60 cursor-pointer disabled:cursor-wait"
+            >
+              {isUploading ? '…' : t.paint.uploadPhoto}
+            </button>
+          </div>
+          <p className="text-caption text-[var(--muted)] m-0">
+            {t.paint.uploadPhotoHint}
+          </p>
         </div>
 
         {/* Desktop keeps the palette in the side panel; mobile uses the palette card below the cube. */}

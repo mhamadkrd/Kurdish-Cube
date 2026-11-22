@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildPaintStateFromCapturedFaces,
   classifyRgbColor,
@@ -37,14 +37,27 @@ function ScanOrientationGuide({
 }) {
   const motion = face === 'F' ? '↘ 90°' : face === 'D' ? '↗ 90°' : '↺ 90°';
 
+  const topFace: Record<Face, Face> = { U: 'B', D: 'F', F: 'U', B: 'U', R: 'U', L: 'U' };
+  const bottomFace: Record<Face, Face> = { U: 'F', D: 'B', F: 'D', B: 'D', R: 'D', L: 'D' };
+
   return (
     <div
       className="ui-surface-alt p-3 flex flex-col gap-1.5 overflow-hidden"
       data-testid="scan-orientation-guide"
       aria-label={`Rotate cube so ${faceNames[face]} faces the camera`}
     >
-      <div className="text-caption text-center text-[var(--muted)]">
+      <div className="hidden text-caption text-center text-[var(--muted)]">
         {previousFace ? `${previousFace}  →  ${face}` : `U  →  ${face}`} · {motion}
+      </div>
+      <div className="text-caption text-center text-[var(--muted)]">
+        {previousFace ? `${previousFace} → ${face} · rotate 90°` : `Start with ${face}`}
+      </div>
+      <div className="text-caption text-center font-semibold text-[var(--text)]">
+        {faceNames[face]} faces the camera
+      </div>
+      <div className="flex items-center justify-center gap-4 text-caption text-[var(--muted)]">
+        <span>↑ {topFace[face]} {faceNames[topFace[face]]}</span>
+        <span>↓ {bottomFace[face]} {faceNames[bottomFace[face]]}</span>
       </div>
       <div className="flex items-center justify-center gap-3">
         <div className="text-center min-w-0">
@@ -264,7 +277,6 @@ export function CameraScanView({
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const workCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const liveHistoryRef = useRef<StickerColor[][]>([]);
   const sizeRef = useRef<CubeSize>(size);
@@ -514,48 +526,6 @@ export function CameraScanView({
     }
   };
 
-  const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    const url = URL.createObjectURL(file);
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('image load failed'));
-        el.src = url;
-      });
-      if (!workCanvasRef.current) {
-        workCanvasRef.current = document.createElement('canvas');
-      }
-      const canvas = workCanvasRef.current;
-      const w = 320;
-      const h = Math.max(180, Math.round((img.height / Math.max(1, img.width)) * w));
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.drawImage(img, 0, 0, w, h);
-      const roiSize = Math.floor(Math.min(w, h) * 0.65);
-      const roiX = Math.floor((w - roiSize) / 2);
-      const roiY = Math.floor((h - roiSize) / 2);
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const rgbs = sampleGridFromImageData(imgData.data, w, h, roiX, roiY, roiSize, size);
-
-      const nextCaptured = { ...capturedRgb, [activeFace]: rgbs };
-      const nextOverrides = { ...colorOverrides };
-      delete nextOverrides[activeFace];
-      setCapturedRgb(nextCaptured);
-      setColorOverrides(nextOverrides);
-    } catch {
-      // Ignore unreadable image file
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  };
-
   const handleRetakeFace = () => {
     setCapturedRgb((prev) => {
       const next = { ...prev };
@@ -602,17 +572,6 @@ export function CameraScanView({
 
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-4" data-testid="camera-scan-view">
-      {/* Hidden photo/camera file input for mobile native camera or desktop image upload */}
-      <input
-        ref={photoInputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={handlePhotoUpload}
-        data-testid="scan-photo-input"
-        className="hidden"
-      />
-
       <div className="ui-card p-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -687,14 +646,6 @@ export function CameraScanView({
               {cameraStatus === 'denied' ? sc.permissionDeniedBody : sc.noCameraBody}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                data-testid="scan-photo-btn"
-                onClick={() => photoInputRef.current?.click()}
-                className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium cursor-pointer"
-              >
-                {sc.uploadPhoto}
-              </button>
               <button
                 type="button"
                 data-testid="start-camera-btn"
@@ -773,14 +724,6 @@ export function CameraScanView({
                 className="min-h-[44px] px-4 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isCapturing ? '…' : stepIdx === SCAN_ORDER.length - 1 ? sc.goToReview : sc.captureFace}
-              </button>
-              <button
-                type="button"
-                data-testid="scan-photo-btn"
-                onClick={() => photoInputRef.current?.click()}
-                className="min-h-[44px] px-4 border border-[var(--border)] rounded-[8px] bg-[var(--surface-alt)] text-caption font-medium text-[var(--text)] cursor-pointer"
-              >
-                {sc.uploadPhoto}
               </button>
               <button
                 type="button"

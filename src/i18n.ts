@@ -104,6 +104,10 @@ export type TranslationKeys = {
     mode3d: string;
     mode2d: string;
     focusFaceLabel: string;
+    uploadFaceLabel: string;
+    uploadPhoto: string;
+    uploadPhotoHint: string;
+    imageLoadError: string;
     paletteLabel: string;
     clearAll: string;
     solveCube: string;
@@ -368,6 +372,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       mode3d: 'شەشپاڵووی ٣D',
       mode2d: 'تۆڕی ٢D',
       focusFaceLabel: 'پیشاندانی خێرای ڕوو:',
+      uploadFaceLabel: 'وێنەی ئەم ڕووە بار بکە:',
+      uploadPhoto: 'هەڵبژاردنی وێنە',
+      uploadPhotoHint: 'وێنەی ڕووەکە بە ڕاستی و لە ناوەڕاست بگرە.',
+      imageLoadError: 'نەتوانرا وێنەکە بخوێندرێتەوە. تکایە وێنەیەکی تر هەڵبژێرە.',
       paletteLabel: 'ڕەنگەکان',
       clearAll: 'سڕینەوەی هەمووی',
       solveCube: 'ئەم شەشپاڵووە چارەسەر بکە',
@@ -779,6 +787,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       mode3d: 'Şeşpalûya 3D',
       mode2d: 'Tora 2D',
       focusFaceLabel: 'Dîtina lezgîn a rûyan:',
+      uploadFaceLabel: 'Wêneyê vê rûyê bar bike:',
+      uploadPhoto: 'Wêneyekê hilbijêre',
+      uploadPhotoHint: 'Wêneyekî rûyê şeşpalûyê rasterast û li navendê bigire.',
+      imageLoadError: 'Wêne nehat xwendin. Ji kerema xwe wêneyeke din hilbijêre.',
       paletteLabel: 'Reng',
       clearAll: 'Hemûyan jê bibe',
       solveCube: 'Vî şeşpalûyî çareser bike',
@@ -1190,6 +1202,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationKeys> = {
       mode3d: 'شەشپاڵوویا ٣D',
       mode2d: 'تۆڕا ٢D',
       focusFaceLabel: 'دیتنا لەزگین یا ڕوویان:',
+      uploadFaceLabel: 'وێنەی ڤی ڕوویی بار بکە:',
+      uploadPhoto: 'وێنەیەکێ هەلبژێرە',
+      uploadPhotoHint: 'وێنەیەکێ ڕوویێ شەشپاڵوویێ ڕاستەوخۆ و ل ناڤەندێ بگرە.',
+      imageLoadError: 'وێنە نەهاتە خواندن. تکایە وێنەیەکا دی هەلبژێرە.',
       paletteLabel: 'ڕەنگ',
       clearAll: 'هەموویان ژێببە',
       solveCube: 'ڤی شەشپاڵوویێ چارەسەر بکە',
@@ -1573,6 +1589,10 @@ function buildEnglishTranslation(source: TranslationKeys): TranslationKeys {
     close: 'Close',
   };
   english.solveTabs = { cube: 'Cube & Solve', paint: 'Paint', scan: 'Camera Scan' };
+  english.paint.uploadFaceLabel = 'Choose the cube face shown';
+  english.paint.uploadPhoto = 'Upload photo';
+  english.paint.uploadPhotoHint = 'Center one cube face in a straight-on photo.';
+  english.paint.imageLoadError = 'Could not read that image. Please choose another one.';
   english.settings.language = 'Language';
   english.settings.theme = 'Theme';
   english.settings.themeLight = 'Light';
