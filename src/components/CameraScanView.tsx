@@ -713,7 +713,7 @@ export function CameraScanView({
                   type="button"
                   data-testid="start-camera-btn"
                   onClick={() => void startCamera(facingMode)}
-                  className="min-h-[44px] px-5 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium cursor-pointer"
+                  className="absolute left-1/2 top-1/2 min-h-[44px] -translate-x-1/2 -translate-y-1/2 px-5 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] text-caption font-medium cursor-pointer"
                 >
                   {sc.startCamera}
                 </button>
