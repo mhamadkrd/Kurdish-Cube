@@ -82,9 +82,9 @@ export function HomeView({
   ];
 
   return (
-    <div className="max-w-5xl mx-auto flex flex-col gap-6" data-testid="home-view">
+    <div className="max-w-6xl mx-auto flex flex-col gap-6" data-testid="home-view">
       {/* Compact Header */}
-      <div className="flex items-center gap-3">
+      <div className="ui-card p-5 sm:p-6 flex items-center gap-4 sm:gap-5">
         <KurdistanFlag />
         <div className="flex flex-col gap-1">
           <h2 className="text-title m-0">{ht.title}</h2>
@@ -93,15 +93,15 @@ export function HomeView({
       </div>
 
       {/* Main Split: 2x2 Action Cards + Small Auto-Rotating 3D Cube */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start min-w-0">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-5 items-stretch min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 auto-rows-fr">
           {actionCards.map((card) => (
             <button
               key={card.target}
               type="button"
               data-testid={`home-card-${card.target}`}
               onClick={() => onNavigate(card.target)}
-              className="ui-card min-h-[120px] p-5 text-start flex flex-col justify-between gap-2 cursor-pointer hover:border-[var(--accent)] ui-transition"
+              className="ui-card min-h-[120px] lg:min-h-[148px] p-5 sm:p-6 text-start flex flex-col justify-between gap-3 cursor-pointer hover:border-[var(--accent)] ui-transition"
             >
               <span className="text-heading text-[var(--text)]">{card.title}</span>
               <span className="text-caption text-[var(--muted)]">{card.desc}</span>
@@ -109,7 +109,7 @@ export function HomeView({
           ))}
         </div>
 
-        <div className="ui-card p-3 flex flex-col gap-2 min-w-0">
+        <div className="ui-card p-4 flex flex-col gap-3 min-w-0 lg:min-h-[360px]">
           <div className="text-caption font-medium text-[var(--muted)] px-1">
             {ht.previewLabel}
           </div>
@@ -122,7 +122,7 @@ export function HomeView({
             autoRotate={true}
             disabled={true}
             sceneBgHex={sceneBgHex}
-            heightClassName="h-[230px]"
+            heightClassName="h-[240px] lg:h-[310px] lg:flex-1"
             testId="home-preview-cube"
           />
         </div>

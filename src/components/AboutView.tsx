@@ -103,7 +103,7 @@ export function AboutView({ lang }: AboutViewProps) {
           </a>
           <a
             className="group min-w-0 ui-surface-alt p-4 flex flex-col gap-3 border border-[var(--border)] rounded-[12px] hover:border-[var(--accent)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ui-transition"
-            href="tel:+9647517640104"
+            href="https://wa.me/9647517640104"
           >
             <span className="flex items-center justify-between">
               <span className="w-10 h-10 rounded-[10px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)]">
