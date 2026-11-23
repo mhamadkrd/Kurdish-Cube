@@ -79,10 +79,13 @@ export function CubeView({
   const [solverError, setSolverError] = useState<string | null>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isActionPending, setIsActionPending] = useState(false);
 
   const pendingModeRef = useRef<'manual' | 'next' | 'back'>('manual');
   const autoPlayTimerRef = useRef<number | null>(null);
+  const delayedActionTimerRef = useRef<number | null>(null);
   const lastAutoMoveStartRef = useRef<number>(0);
+  const cubeViewportRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef(cubeState);
   stateRef.current = cubeState;
 
@@ -92,6 +95,9 @@ export function CubeView({
     return () => {
       if (autoPlayTimerRef.current !== null) {
         clearTimeout(autoPlayTimerRef.current);
+      }
+      if (delayedActionTimerRef.current !== null) {
+        clearTimeout(delayedActionTimerRef.current);
       }
     };
   }, []);
@@ -233,20 +239,63 @@ export function CubeView({
   };
 
   const handleStepNext = () => {
-    if (!solutionMoves || isAnimating || solutionStep >= solutionMoves.length) return;
-    setIsAutoPlaying(false);
-    pendingModeRef.current = 'next';
-    setIsAnimating(true);
-    canvasRef.current?.animateMove(solutionMoves[solutionStep]);
+    if (
+      !solutionMoves ||
+      isAnimating ||
+      isActionPending ||
+      solutionStep >= solutionMoves.length
+    ) {
+      return;
+    }
+
+    focusCubeAndRun(() => {
+      setIsAutoPlaying(false);
+      pendingModeRef.current = 'next';
+      setIsAnimating(true);
+      canvasRef.current?.animateMove(solutionMoves[solutionStep]);
+    });
   };
 
   const handleStepBack = () => {
-    if (!solutionMoves || isAnimating || solutionStep <= 0) return;
-    setIsAutoPlaying(false);
-    const moveToUndo = solutionMoves[solutionStep - 1];
-    pendingModeRef.current = 'back';
-    setIsAnimating(true);
-    canvasRef.current?.animateMove(invertMove(moveToUndo));
+    if (!solutionMoves || isAnimating || isActionPending || solutionStep <= 0) {
+      return;
+    }
+
+    focusCubeAndRun(() => {
+      setIsAutoPlaying(false);
+      const moveToUndo = solutionMoves[solutionStep - 1];
+      pendingModeRef.current = 'back';
+      setIsAnimating(true);
+      canvasRef.current?.animateMove(invertMove(moveToUndo));
+    });
+  };
+
+  const focusCubeAndRun = (action: () => void) => {
+    if (delayedActionTimerRef.current !== null) {
+      clearTimeout(delayedActionTimerRef.current);
+    }
+
+    cubeViewportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setIsActionPending(true);
+    delayedActionTimerRef.current = window.setTimeout(() => {
+      delayedActionTimerRef.current = null;
+      setIsActionPending(false);
+      action();
+    }, 2500);
+  };
+
+  const handleAutoPlayToggle = () => {
+    if (isAutoPlaying) {
+      lastAutoMoveStartRef.current = 0;
+      setIsAutoPlaying(false);
+      return;
+    }
+    if (isActionPending) return;
+
+    focusCubeAndRun(() => {
+      lastAutoMoveStartRef.current = 0;
+      setIsAutoPlaying(true);
+    });
   };
 
   const currentMoveNotation =
@@ -266,7 +315,7 @@ export function CubeView({
       data-solved={solved ? 'true' : 'false'}
     >
       {/* 3D Cube Viewport */}
-      <div className="flex flex-col gap-2 min-w-0">
+      <div ref={cubeViewportRef} className="flex flex-col gap-2 min-w-0 scroll-mt-3">
         <CubeCanvas
           ref={canvasRef}
           state={cubeState}
@@ -447,7 +496,7 @@ export function CubeView({
                   <button
                     type="button"
                     onClick={handleStepBack}
-                    disabled={isAnimating || solutionStep <= 0}
+                    disabled={isAnimating || isActionPending || solutionStep <= 0}
                     className="min-h-[44px] px-3 border border-[var(--border)] rounded-[8px] bg-[var(--surface)] hover:opacity-90 text-caption font-medium text-[var(--text)] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed ui-transition"
                   >
                     {t.player.back}
@@ -455,7 +504,7 @@ export function CubeView({
                   <button
                     type="button"
                     onClick={handleStepNext}
-                    disabled={isAnimating || solutionStep >= solutionMoves.length}
+                    disabled={isAnimating || isActionPending || solutionStep >= solutionMoves.length}
                     className="min-h-[44px] px-3 border border-[var(--border)] rounded-[8px] bg-[var(--surface)] hover:opacity-90 text-caption font-medium text-[var(--text)] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed ui-transition"
                   >
                     {t.player.next}
@@ -463,11 +512,8 @@ export function CubeView({
                   <button
                     type="button"
                     data-testid="solution-autoplay-btn"
-                    onClick={() => {
-                      lastAutoMoveStartRef.current = 0;
-                      setIsAutoPlaying((v) => !v);
-                    }}
-                    disabled={solutionStep >= solutionMoves.length}
+                    onClick={handleAutoPlayToggle}
+                    disabled={isActionPending || solutionStep >= solutionMoves.length}
                     className="min-h-[44px] px-3 border border-[var(--accent)] rounded-[8px] bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 text-caption font-medium disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed ui-transition"
                   >
                     {isAutoPlaying ? t.player.pause : t.player.autoPlay}
